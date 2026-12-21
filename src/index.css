@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #05070d;
+    font-family: 'Chakra Petch', 'Barlow Condensed', system-ui, -apple-system, sans-serif;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.font-arcade {
+  font-family: 'Barlow Condensed', 'Chakra Petch', system-ui, sans-serif;
+}
+
+.font-hud {
+  font-family: 'Chakra Petch', 'Barlow Condensed', system-ui, sans-serif;
+}
+
+.clip-skew-l {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+}
+
+.clip-skew-r {
+  clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.clip-chamfer {
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+
+.text-stroke-dark {
+  -webkit-text-stroke: 2px #05070d;
+  paint-order: stroke fill;
+}
+
+.text-stroke-lg {
+  -webkit-text-stroke: 5px #060913;
+  paint-order: stroke fill;
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.75));
+  }
+  50% {
+    filter: drop-shadow(0 0 20px rgba(244, 63, 94, 0.95));
+  }
+}
+
+@keyframes slideInFlash {
+  0% {
+    transform: translateX(-18%) skewX(-12deg);
+    opacity: 0;
+  }
+  15% {
+    transform: translateX(0) skewX(-12deg);
+    opacity: 1;
+  }
+  85% {
+    transform: translateX(0) skewX(-12deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(18%) skewX(-12deg);
+    opacity: 0;
+  }
+}
+
+@keyframes bannerPop {
+  0% {
+    transform: scale(1.65) skewX(-10deg);
+    opacity: 0;
+  }
+  20% {
+    transform: scale(0.96) skewX(-10deg);
+    opacity: 1;
+  }
+  35% {
+    transform: scale(1.03) skewX(-10deg);
+  }
+  100% {
+    transform: scale(1) skewX(-10deg);
+    opacity: 1;
+  }
+}
+
+@keyframes shimmerBar {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 1.6s ease-in-out infinite;
+}
+
+.animate-banner-pop {
+  animation: bannerPop 0.36s cubic-bezier(0.18, 0.9, 0.25, 1.15) forwards;
+}
+
+.animate-super-flash {
+  animation: slideInFlash 0.9s ease-out forwards;
+}
+
+.super-ready-bar {
+  background-image: linear-gradient(
+    90deg,
+    rgba(251, 191, 36, 0.95) 0%,
+    rgba(254, 240, 138, 1) 40%,
+    rgba(244, 63, 94, 0.98) 70%,
+    rgba(251, 191, 36, 0.95) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmerBar 1.8s linear infinite;
+}
+
+.custom-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.4);
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: rgba(251, 191, 36, 0.55);
+  border-radius: 999px;
+}
