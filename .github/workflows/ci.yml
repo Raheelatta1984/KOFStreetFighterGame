@@ -4,16 +4,44 @@ on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx tsc --noEmit
-      - run: npm run build
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Verify required artwork assets
+        run: |
+          for asset in \
+            public/images/stages/bondi-beach.jpg \
+            public/images/stages/chinatown-haymarket.jpg \
+            public/images/stages/darling-harbour.jpg \
+            public/images/stages/circular-quay.jpg \
+            public/images/stages/barangaroo-apex.jpg \
+            public/images/portraits/jax.jpg \
+            public/images/portraits/maya.jpg \
+            public/images/portraits/tao.jpg \
+            public/images/portraits/kane.jpg \
+            public/images/portraits/shogun.jpg; do
+            test -f "$asset" || (echo "Missing asset: $asset" && exit 1)
+          done
+          test -f dist/index.html
+          test -d dist/images

@@ -1,87 +1,265 @@
-import type { StageClearBreakdown } from '../game/types';
+import React from 'react';
+import { ArrowRight, Play, RotateCcw, Trophy, Users } from 'lucide-react';
+import { HudSnapshot } from '../game/types';
+import { formatScore } from '../utils/helpers';
 
-export function PauseOverlay({ onResume, onQuit, muted, onMute }: { onResume: () => void; onQuit: () => void; muted: boolean; onMute: () => void }) {
-  return (
-    <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-      <div className="w-72 rounded-2xl border border-white/15 bg-slate-900/90 p-6 text-center">
-        <div className="text-3xl font-black italic text-white">PAUSED</div>
-        <div className="mt-4 flex flex-col gap-2">
-          <button onClick={onResume} className="rounded-lg bg-amber-400 py-2.5 font-black text-black hover:brightness-110">RESUME</button>
-          <button onClick={onMute} className="rounded-lg bg-white/10 py-2.5 font-bold text-white hover:bg-white/20">{muted ? 'UNMUTE (M)' : 'MUTE (M)'}</button>
-          <button onClick={onQuit} className="rounded-lg bg-white/10 py-2.5 font-bold text-white hover:bg-white/20">QUIT TO MENU</button>
-        </div>
-      </div>
-    </div>
-  );
+interface MatchOverlaysProps {
+  hud: HudSnapshot;
+  onAdvanceVs: () => void;
+  onResume: () => void;
+  onRematch: () => void;
+  onNextStage: () => void;
+  onEndlessLoop: () => void;
+  onContinue: () => void;
+  onReturnSelect: () => void;
 }
 
-export function StageClearOverlay({ b, onNext, onQuit }: { b: StageClearBreakdown; onNext: () => void; onQuit: () => void }) {
-  const rows: [string, number][] = [
-    ['Time bonus', b.timeBonus],
-    ['Health bonus', b.healthBonus],
-    ['Combo bonus', b.comboBonus],
-    ['Perfect bonus', b.perfectBonus],
-  ];
-  return (
-    <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-      <div className="w-[min(92vw,420px)] rounded-2xl border border-amber-400/40 bg-slate-900/95 p-6">
-        <div className="text-center text-xs font-bold tracking-[0.4em] text-amber-400">STAGE CLEAR</div>
-        <div className="mt-1 text-center text-2xl font-black text-white">{b.stageName}</div>
-        {b.loop > 0 && <div className="text-center text-xs font-bold text-rose-400">LOOP {b.loop + 1} — difficulty up!</div>}
-        <div className="mt-4 space-y-1.5">
-          {rows.map(([label, v]) => (
-            <div key={label} className="flex justify-between text-sm text-white/80">
-              <span>{label}</span><span className="font-bold text-white">+{v.toLocaleString()}</span>
+export const MatchOverlays: React.FC<MatchOverlaysProps> = ({
+  hud,
+  onAdvanceVs,
+  onResume,
+  onRematch,
+  onNextStage,
+  onEndlessLoop,
+  onContinue,
+  onReturnSelect,
+}) => {
+  if (hud.screen === 'vs') {
+    return (
+      <div
+        onClick={onAdvanceVs}
+        className="fixed inset-0 z-40 flex items-center justify-center bg-[#04060e]/88 backdrop-blur-sm cursor-pointer p-4"
+      >
+        <div className="max-w-4xl w-full flex flex-col items-center gap-4">
+          <div className="text-xs font-black tracking-[0.35em] uppercase px-3 py-1 bg-slate-950/90 border border-white/25" style={{ color: hud.stage.accentColor }}>
+            {hud.loopNumber > 1 ? `ENDLESS LOOP ${hud.loopNumber} · ` : ''}
+            STAGE {hud.stageIndex + 1} · {hud.stage.name}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-4 w-full">
+            <div className="flex flex-col items-center sm:items-end animate-banner-pop">
+              <div className="relative w-44 h-44 sm:w-56 sm:h-56 border-4 border-amber-300 overflow-hidden shadow-[0_0_32px_rgba(251,191,36,0.5)]">
+                <img src={hud.p1.portrait} alt={hud.p1.name} className="w-full h-full object-cover object-top" />
+              </div>
+              <div className="mt-2 font-arcade italic font-black text-4xl sm:text-5xl text-white text-stroke-dark">
+                {hud.p1.name}
+              </div>
+              <div className="text-xs font-bold uppercase tracking-widest text-amber-300">{hud.p1.title}</div>
             </div>
-          ))}
-          <div className="flex justify-between border-t border-white/15 pt-2 text-base font-black text-amber-300">
-            <span>TOTAL</span><span>+{b.total.toLocaleString()}</span>
-          </div>
-          <div className="flex justify-between text-sm font-bold text-white">
-            <span>SCORE</span><span>{b.score.toLocaleString()}</span>
-          </div>
-        </div>
-        <div className="mt-5 flex gap-2">
-          <button onClick={onNext} className="flex-1 rounded-lg bg-amber-400 py-3 font-black text-black hover:brightness-110">NEXT STAGE →</button>
-          <button onClick={onQuit} className="rounded-lg bg-white/10 px-4 py-3 font-bold text-white hover:bg-white/20">MENU</button>
-        </div>
-      </div>
-    </div>
-  );
-}
 
-export function MatchEndOverlay({ winner, reason, score, highScore, isNewHigh, onRematch, onQuit }: { winner: 1 | 2 | 0; reason: string; score: number; highScore: number; isNewHigh: boolean; onRematch: () => void; onQuit: () => void }) {
-  return (
-    <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/75 backdrop-blur-sm">
-      <div className="w-[min(92vw,440px)] rounded-2xl border border-white/15 bg-slate-900/95 p-6 text-center">
-        <div className="text-xs font-bold tracking-[0.4em] text-amber-400">MATCH OVER</div>
-        <div className="title-glow mt-2 text-4xl font-black italic text-white">{winner === 0 ? 'DRAW' : winner === 1 ? 'P1 WINS!' : 'P2 WINS!'}</div>
-        <div className="mt-1 text-sm text-white/60">{reason}</div>
-        <div className="mt-4 rounded-lg bg-black/40 p-3">
-          <div className="text-sm text-white/70">Final score</div>
-          <div className="text-3xl font-black text-amber-300">{score.toLocaleString()}</div>
-          <div className="text-xs text-white/60">High score: {highScore.toLocaleString()}{isNewHigh ? ' — NEW HIGH!' : ''}</div>
-        </div>
-        <div className="mt-5 flex gap-2">
-          <button onClick={onRematch} className="flex-1 rounded-lg bg-amber-400 py-3 font-black text-black hover:brightness-110">REMATCH</button>
-          <button onClick={onQuit} className="rounded-lg bg-white/10 px-4 py-3 font-bold text-white hover:bg-white/20">MENU</button>
-        </div>
-      </div>
-    </div>
-  );
-}
+            <div className="font-arcade italic font-black text-7xl sm:text-8xl text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-orange-400 to-rose-600 animate-pulse-glow text-center">
+              VS
+            </div>
 
-export function VsSplash({ p1Name, p2Name, stageName, onReady }: { p1Name: string; p2Name: string; stageName: string; onReady: () => void }) {
-  return (
-    <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-black/60">
-      <div className="flex items-center gap-4 sm:gap-8">
-        <div className="text-3xl font-black italic text-sky-300 sm:text-5xl">{p1Name}</div>
-        <div className="title-glow text-5xl font-black italic text-amber-400 sm:text-7xl">VS</div>
-        <div className="text-3xl font-black italic text-rose-300 sm:text-5xl">{p2Name}</div>
+            <div className="flex flex-col items-center sm:items-start animate-banner-pop">
+              <div className="relative w-44 h-44 sm:w-56 sm:h-56 border-4 border-cyan-300 overflow-hidden shadow-[0_0_32px_rgba(34,211,238,0.5)]">
+                <img src={hud.p2.portrait} alt={hud.p2.name} className="w-full h-full object-cover object-top -scale-x-100" />
+              </div>
+              <div className="mt-2 font-arcade italic font-black text-4xl sm:text-5xl text-white text-stroke-dark">
+                {hud.p2.name}
+              </div>
+              <div className="text-xs font-bold uppercase tracking-widest text-cyan-300">{hud.p2.title}</div>
+            </div>
+          </div>
+
+          <span className="text-[11px] font-bold tracking-[0.28em] uppercase text-slate-300 animate-pulse">
+            Tap or Press Any Key to Begin
+          </span>
+        </div>
       </div>
-      <div className="mt-3 text-sm font-bold tracking-[0.3em] text-white/80">{stageName}</div>
-      <button onClick={onReady} className="mt-6 rounded-lg bg-amber-400 px-8 py-3 text-lg font-black text-black hover:brightness-110">FIGHT!</button>
-      <div className="mt-3 text-xs text-white/50">Press Enter / tap FIGHT to start</div>
-    </div>
-  );
-}
+    );
+  }
+
+  if (hud.screen === 'paused') {
+    return (
+      <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/72 backdrop-blur-sm p-4">
+        <div className="w-full max-w-md bg-slate-950/95 border-2 border-amber-300/70 p-6 flex flex-col gap-4 shadow-2xl">
+          <div className="text-center border-b border-white/15 pb-3">
+            <h2 className="font-arcade italic font-black text-4xl text-amber-300 tracking-wider">PAUSED</h2>
+            <p className="text-xs uppercase tracking-widest text-slate-300">{hud.stage.name}</p>
+          </div>
+
+          <div className="text-[11px] text-slate-300 bg-slate-900/75 border border-white/15 p-3 space-y-1">
+            <div className="font-black text-cyan-300 uppercase tracking-wider">Quick Move List ({hud.p1.name})</div>
+            <div>• <b>J/Z</b> Light · <b>K/X</b> Heavy · <b>L/C</b> {hud.p1.specialNames.s1}</div>
+            <div>• <b>↓+L</b> {hud.p1.specialNames.s2} · <b>→+L</b> {hud.p1.specialNames.s3}</div>
+            <div>• <b>K+L</b> EX Move · <b>↓+Space</b> MAX Burst · <b>Space</b> {hud.p1.specialNames.super}</div>
+            <div>• <b>Shift</b> Dodge Roll · <b>Back / I</b> Guard &amp; Parry · <b>E/O</b> Assist/Tag</div>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={onResume}
+              className="w-full py-2.5 bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-arcade italic font-black text-xl tracking-widest uppercase clip-chamfer flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Play className="w-5 h-5 fill-slate-950" /> RESUME
+            </button>
+            <button
+              type="button"
+              onClick={onRematch}
+              className="w-full py-2 bg-slate-800 hover:bg-slate-700 text-white border border-white/25 font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <RotateCcw className="w-4 h-4" /> Restart Match
+            </button>
+            <button
+              type="button"
+              onClick={onReturnSelect}
+              className="w-full py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-white/20 font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Users className="w-4 h-4" /> Fighter Select
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (hud.screen === 'stageClear' && hud.breakdown) {
+    const b = hud.breakdown;
+    return (
+      <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#04060e]/85 backdrop-blur-sm p-4">
+        <div className="w-full max-w-lg bg-slate-950/95 border-2 border-amber-300 p-6 flex flex-col gap-4 shadow-[0_0_50px_rgba(251,191,36,0.35)]">
+          <div className="text-center border-b border-white/15 pb-3">
+            <div className="text-xs font-black tracking-[0.3em] uppercase text-cyan-300">
+              STAGE {b.stageNumber} CLEARED {b.loopNumber > 1 ? `· LOOP ${b.loopNumber}` : ''}
+            </div>
+            <h2 className="font-arcade italic font-black text-5xl text-amber-300 leading-tight">{b.stageName}</h2>
+            {b.newHighScore && (
+              <span className="inline-flex items-center gap-1 mt-1 px-2.5 py-0.5 bg-amber-300 text-slate-950 text-[10px] font-black uppercase tracking-widest animate-pulse">
+                <Trophy className="w-3 h-3" /> NEW HIGH SCORE!
+              </span>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-y-1.5 text-sm font-mono border-b border-white/15 pb-3">
+            <span className="text-slate-300 font-hud">Stage Clear Base</span><span className="text-right text-white">+{b.baseWin.toLocaleString()}</span>
+            <span className="text-slate-300 font-hud">Time Bonus</span><span className="text-right text-cyan-300">+{b.timeBonus.toLocaleString()}</span>
+            <span className="text-slate-300 font-hud">Vitality Bonus</span><span className="text-right text-emerald-300">+{b.healthBonus.toLocaleString()}</span>
+            {b.perfectBonus > 0 && (
+              <><span className="text-amber-300 font-hud font-bold">PERFECT ROUND!</span><span className="text-right text-amber-300">+{b.perfectBonus.toLocaleString()}</span></>
+            )}
+            <span className="text-slate-300 font-hud">Max Combo Bonus</span><span className="text-right text-white">+{b.comboBonus.toLocaleString()}</span>
+            <span className="text-slate-300 font-hud">Parry Bonus</span><span className="text-right text-sky-300">+{b.parryBonus.toLocaleString()}</span>
+            {b.finisherBonus > 0 && (
+              <><span className="text-rose-300 font-hud font-bold">EX / Climax Finish</span><span className="text-right text-rose-300">+{b.finisherBonus.toLocaleString()}</span></>
+            )}
+            <span className="text-slate-400 font-hud">Loop Multiplier</span><span className="text-right text-amber-200">×{b.multiplier.toFixed(1)}</span>
+          </div>
+
+          <div className="flex items-center justify-between text-lg font-black">
+            <span className="text-slate-200 uppercase tracking-wider">Total Score</span>
+            <span className="font-mono text-amber-300 text-2xl">{formatScore(b.totalScore)}</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={onNextStage}
+            className="w-full py-3 bg-gradient-to-r from-amber-400 via-orange-500 to-rose-600 text-slate-950 font-arcade italic font-black text-2xl tracking-[0.16em] uppercase clip-chamfer flex items-center justify-center gap-2 cursor-pointer"
+          >
+            NEXT SYDNEY STAGE <ArrowRight className="w-6 h-6" />
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (hud.screen === 'victory') {
+    const isVersus = hud.mode === 'versus';
+    const winner = hud.winnerSlot === 1 ? hud.p2 : hud.p1;
+    return (
+      <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#04060e]/88 backdrop-blur-sm p-4">
+        <div className="w-full max-w-xl bg-slate-950/95 border-2 border-amber-300 p-6 flex flex-col items-center gap-4 shadow-[0_0_60px_rgba(251,191,36,0.4)] text-center">
+          <div className="flex items-center gap-2 text-amber-300 text-xs font-black tracking-[0.35em] uppercase">
+            <Trophy className="w-4 h-4" />
+            {isVersus ? hud.winReason : 'SYDNEY CHAMPION CROWNED!'}
+          </div>
+          <h2 className="font-arcade italic font-black text-5xl sm:text-6xl text-white text-stroke-dark leading-none">
+            {isVersus ? `${winner.name} WINS!` : 'HARBOUR KING!'}
+          </h2>
+
+          <div className="relative w-40 h-40 sm:w-48 sm:h-48 border-4 border-amber-300 overflow-hidden shadow-2xl">
+            <img src={winner.portrait} alt={winner.name} className="w-full h-full object-cover object-top" />
+          </div>
+
+          {!isVersus && (
+            <div className="w-full bg-slate-900/80 border border-white/15 p-3 flex items-center justify-around font-mono">
+              <div>
+                <div className="text-[10px] font-hud uppercase tracking-widest text-slate-400">Score</div>
+                <div className="text-xl font-bold text-amber-300">{formatScore(hud.p1.score)}</div>
+              </div>
+              <div>
+                <div className="text-[10px] font-hud uppercase tracking-widest text-slate-400">High Score</div>
+                <div className="text-xl font-bold text-cyan-300">{formatScore(hud.highScore)}</div>
+              </div>
+              <div>
+                <div className="text-[10px] font-hud uppercase tracking-widest text-slate-400">Loop</div>
+                <div className="text-xl font-bold text-rose-300">{hud.loopNumber}</div>
+              </div>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full">
+            {!isVersus ? (
+              <button
+                type="button"
+                onClick={onEndlessLoop}
+                className="py-3 bg-gradient-to-r from-rose-600 via-orange-500 to-amber-400 text-slate-950 font-arcade italic font-black text-xl tracking-wider uppercase clip-chamfer cursor-pointer"
+              >
+                LOOP {hud.loopNumber + 1} (HARDER!)
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onRematch}
+                className="py-3 bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-arcade italic font-black text-xl tracking-wider uppercase clip-chamfer cursor-pointer"
+              >
+                REMATCH
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onReturnSelect}
+              className="py-3 bg-slate-800 hover:bg-slate-700 text-white border border-white/30 font-arcade italic font-black text-xl tracking-wider uppercase clip-chamfer cursor-pointer"
+            >
+              FIGHTER SELECT
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (hud.screen === 'continue') {
+    return (
+      <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#090308]/90 backdrop-blur-sm p-4">
+        <div className="w-full max-w-md bg-slate-950/95 border-2 border-rose-500 p-6 flex flex-col items-center gap-4 text-center shadow-[0_0_50px_rgba(244,63,94,0.45)]">
+          <div className="text-xs font-black tracking-[0.35em] uppercase text-rose-400">DEFEATED AT {hud.stage.name}</div>
+          <h2 className="font-arcade italic font-black text-5xl text-white tracking-wider">CONTINUE?</h2>
+          <div className="font-arcade italic font-black text-8xl text-amber-300 leading-none animate-pulse">
+            {hud.continueCountdown}
+          </div>
+          <div className="text-xs font-mono text-slate-300">SCORE: {formatScore(hud.p1.score)}</div>
+          <div className="flex flex-col gap-2 w-full">
+            <button
+              type="button"
+              onClick={onContinue}
+              className="w-full py-3 bg-gradient-to-r from-amber-400 to-rose-600 text-slate-950 font-arcade italic font-black text-2xl tracking-widest uppercase clip-chamfer cursor-pointer"
+            >
+              REMATCH STAGE
+            </button>
+            <button
+              type="button"
+              onClick={onReturnSelect}
+              className="w-full py-2 bg-slate-900 border border-white/25 text-slate-200 font-bold text-sm uppercase tracking-wider cursor-pointer"
+            >
+              Return to Fighter Select
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+};
