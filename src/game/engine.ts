@@ -810,22 +810,22 @@ export class FightingEngine {
       .map((a) => ({ ...a, alpha: a.alpha - 0.09 }))
       .filter((a) => a.alpha > 0.04);
 
-    // Hitstop freeze
-    if (f.hitstop > 0) {
-      f.hitstop--;
-      return;
-    }
-
-    // Combo decay check on defender recovery
-    if (opp.action !== 'hitstun' && opp.action !== 'knockdown' && opp.action !== 'dizzy') {
-      if (f.comboTimer > 0) {
-        f.comboTimer--;
-      } else if (f.comboCount > 0) {
+    // Combo window is a strict one-second clock from the most recent hit.
+    // It runs through defender hitstun and hitstop; each new hit refreshes 60 frames.
+    if (f.comboCount > 0) {
+      if (f.comboTimer > 0) f.comboTimer--;
+      else {
         f.comboCount = 0;
         f.comboDamage = 0;
         f.comboScaling = 1;
         f.juggleHits = 0;
       }
+    }
+
+    // Hitstop freezes actions, but does not pause the combo's real-time window.
+    if (f.hitstop > 0) {
+      f.hitstop--;
+      return;
     }
 
     f.actionFrame++;
@@ -949,7 +949,7 @@ export class FightingEngine {
     if (f.action === 'attack' && f.move) {
       const move = f.move;
       const total = move.startup + move.active + move.recovery;
-      const speedMult = f.maxModeActive ? 1.12 : 1.0;
+      const speedMult = (f.maxModeActive ? 1.12 : 1.0) * (1 + Math.min(f.comboCount, 5) * 0.025);
 
       // Teleport behind for Shogun's Eclipse Step
       if (move.teleportBehind && !f.teleported && f.actionFrame === Math.floor(move.startup * 0.65)) {
@@ -1027,7 +1027,8 @@ export class FightingEngine {
     // Movement & Guard
     if (isGrounded) {
       f.airJumpsLeft = 1;
-      const moveSpeedScale = f.maxModeActive ? 1.12 : 1.0;
+      const comboSpeedScale = 1 + Math.min(f.comboCount, 5) * 0.025;
+      const moveSpeedScale = (f.maxModeActive ? 1.12 : 1.0) * comboSpeedScale;
 
       if (input.guard || (backHeld && (opp.action === 'attack' || this.hasIncomingProjectile(f)))) {
         f.vx = 0;
@@ -1246,9 +1247,16 @@ export class FightingEngine {
 
   private startMove(f: FighterState, move: MoveDef, cost: number, isMaxSuper: boolean): void {
     f.meter = Math.max(0, f.meter - cost);
+    // Successful strings tighten recovery so follow-ups come out faster; when
+    // the 1-second combo window expires, the next move naturally returns to base speed.
+    const comboRecoveryScale = 1 - Math.min(f.comboCount, 5) * 0.055;
+    const comboMove: MoveDef = {
+      ...move,
+      recovery: Math.max(1, Math.round(move.recovery * comboRecoveryScale)),
+    };
     f.move = isMaxSuper && move.kind === 'super'
-      ? { ...move, name: `MAX ${move.name}`, damage: Math.round(move.damage * 1.28) }
-      : move;
+      ? { ...comboMove, name: `MAX ${move.name}`, damage: Math.round(move.damage * 1.28) }
+      : comboMove;
     f.action = 'attack';
     f.actionFrame = 0;
     f.moveHitCount = 0;
@@ -1507,7 +1515,7 @@ export class FightingEngine {
 
     // Damage calculation with combo scaling, MAX boost, loop difficulty & counter bonus
     att.comboCount += 1;
-    att.comboTimer = 46;
+    att.comboTimer = 60;
     if (att.comboCount > att.maxComboRound) att.maxComboRound = att.comboCount;
     att.comboScaling = Math.max(0.38, 1 - (att.comboCount - 1) * 0.085);
 
