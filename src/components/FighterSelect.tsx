@@ -415,7 +415,7 @@ export const FighterSelect: React.FC<FighterSelectProps> = ({
             <div className="font-black tracking-widest uppercase text-amber-300">Key Mechanics</div>
             <div>• Chain: <b className="text-white">Light → Heavy → Special → Super</b></div>
             <div>• EX Move: <b className="text-white">Heavy + Special</b> (25% meter)</div>
-            <div>• MAX Burst: <b className="text-white">↓ + Super</b> (50% meter)</div>
+            <div>• MAX Charge: <b className="text-white">Hold B</b>, release to burst (50% meter)</div>
             <div>• Perfect Parry: <b className="text-cyan-300">Tap Back or I</b> on impact</div>
           </div>
         </div>
@@ -431,7 +431,7 @@ export const FighterSelect: React.FC<FighterSelectProps> = ({
               <span className="text-slate-400">Light / Heavy</span><span>J,Z / K,X</span>
               <span className="text-slate-400">Special / EX</span><span>L,C / K+L</span>
               <span className="text-slate-400">Climax Super</span><span>U, V, Space</span>
-              <span className="text-slate-400">MAX Mode Burst</span><span>↓ + Super</span>
+              <span className="text-slate-400">Hold MAX charge</span><span>Hold B · release to burst</span>
               <span className="text-slate-400">Roll / Parry / Tag</span><span>Shift / I / E,O</span>
             </div>
           </div>

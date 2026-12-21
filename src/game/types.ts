@@ -40,6 +40,7 @@ export type MoveKind =
 
 export type FighterAction =
   | 'idle'
+  | 'maxCharge'
   | 'walkF'
   | 'walkB'
   | 'crouch'
@@ -214,6 +215,7 @@ export interface InputState {
   heavy: boolean;
   special: boolean;
   super: boolean;
+  max: boolean;
   roll: boolean;
   guard: boolean;
   assist: boolean;
@@ -271,6 +273,8 @@ export interface FighterState {
   parrySuccessTimer: number;
   maxModeTimer: number;
   maxModeActive: boolean;
+  maxCharging: boolean;
+  maxChargeFrames: number;
   comboCount: number;
   comboTimer: number;
   comboDamage: number;

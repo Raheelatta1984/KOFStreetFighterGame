@@ -460,9 +460,9 @@ export class GameRenderer {
       ctx.restore();
     }
 
-    // 2. MAX Mode or Super glowing floor aura
-    if (f.maxModeActive || f.move?.kind === 'super') {
-      const auraColor = f.maxModeActive ? '#fde047' : f.def.palette.energy;
+    // 2. MAX charge / MAX Mode / Super aura
+    if (f.maxCharging || f.maxModeActive || f.move?.kind === 'super') {
+      const auraColor = f.maxCharging || f.maxModeActive ? '#fde047' : f.def.palette.energy;
       ctx.save();
       ctx.translate(f.x, f.y - 88);
       const pulse = 1 + Math.sin(frameCount * 0.35) * 0.09;
@@ -494,6 +494,31 @@ export class GameRenderer {
       undefined,
       f.hitFlashColor
     );
+
+    // MAX charge is readable in-world: rising energy ring, label and progress bar.
+    if (f.maxCharging) {
+      const ratio = Math.min(1, f.maxChargeFrames / 60);
+      const pulse = 1 + Math.sin(frameCount * 0.32) * 0.08;
+      ctx.save();
+      ctx.translate(f.x, f.y - 154);
+      ctx.strokeStyle = 'rgba(253,224,71,0.95)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, (23 + ratio * 12) * pulse, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+      ctx.stroke();
+      ctx.fillStyle = '#fff4a6';
+      ctx.font = '900 13px system-ui';
+      ctx.textAlign = 'center';
+      ctx.shadowColor = '#facc15';
+      ctx.shadowBlur = 8;
+      ctx.fillText('CHARGING MAX', 0, -33);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(20,15,5,0.85)';
+      ctx.fillRect(-34, 35, 68, 7);
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(-32, 37, 64 * ratio, 3);
+      ctx.restore();
+    }
 
     // 4. Parry prism flash shield
     if (f.parrySuccessTimer > 0) {
@@ -649,6 +674,22 @@ export class GameRenderer {
           rThigh: deg(-18),
           rShin: deg(14),
         };
+      case 'maxCharge': {
+        const pulse = Math.sin(frame * 0.22);
+        return {
+          bodyY: -3 - Math.abs(pulse) * 3,
+          bodyLean: deg(-5),
+          headTilt: deg(-3),
+          lUpperArm: deg(-115 + pulse * 9),
+          lForeArm: deg(-105),
+          rUpperArm: deg(115 - pulse * 9),
+          rForeArm: deg(-105),
+          lThigh: deg(9),
+          lShin: deg(10),
+          rThigh: deg(-9),
+          rShin: deg(10),
+        };
+      }
       case 'victory':
         return {
           bodyY: -4 + Math.sin(t * 0.8) * 2,

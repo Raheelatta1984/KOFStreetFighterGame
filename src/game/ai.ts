@@ -15,6 +15,7 @@ const EMPTY_INPUT: InputState = {
   heavy: false,
   special: false,
   super: false,
+  max: false,
   roll: false,
   guard: false,
   assist: false,
