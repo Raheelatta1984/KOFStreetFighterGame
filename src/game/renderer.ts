@@ -497,7 +497,7 @@ export class GameRenderer {
 
     // MAX charge is readable in-world: rising energy ring, label and progress bar.
     if (f.maxCharging) {
-      const ratio = Math.min(1, f.maxChargeFrames / 60);
+      const ratio = Math.min(1, f.maxChargeFrames / 120);
       const pulse = 1 + Math.sin(frameCount * 0.32) * 0.08;
       ctx.save();
       ctx.translate(f.x, f.y - 154);
@@ -511,7 +511,7 @@ export class GameRenderer {
       ctx.textAlign = 'center';
       ctx.shadowColor = '#facc15';
       ctx.shadowBlur = 8;
-      ctx.fillText('CHARGING MAX', 0, -33);
+      ctx.fillText(ratio >= 1 ? 'MAX READY · RELEASE' : 'CHARGING MAX', 0, -33);
       ctx.shadowBlur = 0;
       ctx.fillStyle = 'rgba(20,15,5,0.85)';
       ctx.fillRect(-34, 35, 68, 7);
