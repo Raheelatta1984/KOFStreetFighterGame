@@ -1,112 +1,289 @@
-import { emptyInput, type Difficulty, type InputState } from './types';
+import {
+  ActiveProjectile,
+  Difficulty,
+  FighterState,
+  InputState,
+  MAX_METER,
+} from './types';
 
-export interface AiMemory {
-  thinkTimer: number;
-  plan: 'approach' | 'retreat' | 'attack' | 'block' | 'jump' | 'special' | 'idle';
-  reaction: number;
-  blockChance: number;
-  aggression: number;
-}
-
-export function createAiMemory(): AiMemory {
-  return { thinkTimer: 0, plan: 'idle', reaction: 0, blockChance: 0.3, aggression: 0.5 };
-}
-
-const DIFF: Record<Difficulty, { reaction: number; block: number; aggro: number; think: number; superUse: number }> = {
-  easy: { reaction: 22, block: 0.25, aggro: 0.4, think: 18, superUse: 0.15 },
-  normal: { reaction: 14, block: 0.45, aggro: 0.6, think: 12, superUse: 0.35 },
-  hard: { reaction: 9, block: 0.62, aggro: 0.75, think: 8, superUse: 0.55 },
-  insane: { reaction: 5, block: 0.78, aggro: 0.9, think: 5, superUse: 0.8 },
+const EMPTY_INPUT: InputState = {
+  left: false,
+  right: false,
+  up: false,
+  down: false,
+  light: false,
+  heavy: false,
+  special: false,
+  super: false,
+  roll: false,
+  guard: false,
+  assist: false,
 };
 
-export function aiInput(
-  mem: AiMemory,
+function difficultyFactor(difficulty: Difficulty, stageIndex: number, loopNumber: number): number {
+  const base =
+    difficulty === 'easy'
+      ? 0.28
+      : difficulty === 'normal'
+        ? 0.52
+        : difficulty === 'hard'
+          ? 0.74
+          : 0.9;
+  const stageBoost = stageIndex * 0.045;
+  const loopBoost = (loopNumber - 1) * 0.08;
+  return Math.min(0.98, base + stageBoost + loopBoost);
+}
+
+export function computeCpuInput(
+  self: FighterState,
+  opp: FighterState,
+  projectiles: ActiveProjectile[],
   difficulty: Difficulty,
-  stageDifficulty: number,
-  loop: number,
-  selfX: number,
-  oppX: number,
-  selfHp: number,
-  oppHp: number,
-  selfMeter: number,
-  oppMeter: number,
-  selfBusy: boolean,
-  oppAttacking: boolean,
-  dist: number,
-  facingRight: boolean,
-  frame: number,
+  stageIndex: number,
+  loopNumber: number
 ): InputState {
-  const d = DIFF[difficulty];
-  const loopBoost = Math.min(0.25, loop * 0.05);
-  const stageBoost = (stageDifficulty - 1) * 0.05;
-  mem.blockChance = Math.min(0.92, d.block + stageBoost + loopBoost);
-  mem.aggression = Math.min(0.97, d.aggro + stageBoost + loopBoost);
+  const input: InputState = { ...EMPTY_INPUT };
+  const skill = difficultyFactor(difficulty, stageIndex, loopNumber);
+  const dx = opp.x - self.x;
+  const dist = Math.abs(dx);
+  const forwardLeft = self.facing === -1;
 
-  const input = emptyInput();
-  if (selfBusy) return input;
+  const setForward = () => {
+    if (forwardLeft) input.left = true;
+    else input.right = true;
+  };
+  const setBack = () => {
+    if (forwardLeft) input.right = true;
+    else input.left = true;
+  };
 
-  mem.thinkTimer--;
-  if (mem.thinkTimer <= 0) {
-    mem.thinkTimer = d.think + Math.floor(Math.random() * 6);
-    const roll = Math.random();
-    if (oppAttacking && roll < mem.blockChance) mem.plan = 'block';
-    else if (dist > 420 && roll < 0.35) mem.plan = 'approach';
-    else if (dist > 260 && roll < 0.5) mem.plan = Math.random() < 0.5 ? 'special' : 'approach';
-    else if (dist < 150) {
-      if (roll < mem.aggression) mem.plan = 'attack';
-      else if (roll < mem.aggression + 0.15) mem.plan = 'retreat';
-      else mem.plan = 'block';
-    } else if (dist < 280) {
-      mem.plan = roll < 0.45 ? 'approach' : roll < 0.7 ? 'jump' : 'attack';
-    } else {
-      mem.plan = roll < 0.6 ? 'approach' : 'special';
+  // Detect incoming enemy projectile
+  const threatProj = projectiles.find(
+    (p) =>
+      p.ownerSlot !== self.slot &&
+      ((self.facing === 1 && p.x > self.x && p.x - self.x < 250 && p.vx < 0) ||
+        (self.facing === -1 && p.x < self.x && self.x - p.x < 250 && p.vx > 0))
+  );
+
+  // Decrement decision timer
+  self.aiState.timer -= 1;
+
+  // Immediate defensive reaction if opponent is attacking close or projectile incoming
+  const oppAttacking =
+    opp.action === 'attack' && opp.move && dist < (opp.move.hitbox.width + opp.move.hitbox.offsetX + 52);
+
+  if (threatProj && self.aiState.timer < 8) {
+    const r = Math.random();
+    if (r < skill * 0.45 && self.action !== 'rollF') {
+      setForward();
+      input.roll = true;
+      return input;
     }
-    // desperation super
-    if (selfMeter >= 100 && oppHp < 400 && Math.random() < d.superUse) mem.plan = 'special';
+    if (r < skill * 0.72) {
+      setBack();
+      input.guard = true;
+      return input;
+    }
+    if (r < skill * 0.85) {
+      input.up = true;
+      setForward();
+      return input;
+    }
   }
 
-  const toward = oppX > selfX;
-  const setToward = () => { if (toward) input.right = true; else input.left = true; };
-  const setAway = () => { if (toward) input.left = true; else input.right = true; };
+  if (oppAttacking && Math.random() < skill * 0.58) {
+    setBack();
+    input.guard = true;
+    if (opp.move?.height === 'low') {
+      input.down = true;
+    }
+    // Punish with anti-air or EX reversal on higher skill
+    if (opp.y < self.y - 60 && dist < 130 && Math.random() < skill * 0.35) {
+      input.down = true;
+      input.special = true;
+      return input;
+    }
+    return input;
+  }
 
-  switch (mem.plan) {
-    case 'approach': setToward(); break;
-    case 'retreat': setAway(); break;
-    case 'block': setAway(); input.guard = true; break;
-    case 'jump': setToward(); input.up = true; break;
-    case 'attack': {
-      setToward();
-      if (dist < 130) {
-        if (Math.random() < 0.55) input.light = true;
-        else if (Math.random() < 0.5) input.heavy = true;
-        else input.special = true;
+  // Re-evaluate high-level intent
+  if (self.aiState.timer <= 0) {
+    const roll = Math.random();
+    self.aiState.wantJump = false;
+    self.aiState.wantCrouch = false;
+    self.aiState.wantSpecial = false;
+    self.aiState.wantLight = false;
+    self.aiState.wantHeavy = false;
+    self.aiState.wantRoll = false;
+    self.aiState.wantGuard = false;
+    self.aiState.wantSuper = false;
+    self.aiState.wantMax = false;
+    self.aiState.wantAssist = false;
+
+    const minThink = Math.max(8, Math.round(28 - skill * 18));
+    self.aiState.timer = minThink + Math.floor(Math.random() * 14);
+
+    // Super finisher / big swing opportunity
+    if (
+      self.meter >= MAX_METER &&
+      dist < 220 &&
+      (opp.hp / opp.maxHp < 0.42 || self.comboCount >= 2 || roll < skill * 0.25)
+    ) {
+      self.aiState.intent = 'pressure';
+      self.aiState.wantSuper = true;
+    } else if (
+      !self.maxModeActive &&
+      self.meter >= 55 &&
+      self.hp / self.maxHp < 0.5 &&
+      dist < 170 &&
+      roll < skill * 0.24
+    ) {
+      self.aiState.intent = 'pressure';
+      self.aiState.wantMax = true;
+    } else if (
+      self.assistCooldown <= 0 &&
+      self.team.length > 1 &&
+      dist > 140 &&
+      dist < 420 &&
+      roll < skill * 0.22
+    ) {
+      self.aiState.wantAssist = true;
+      self.aiState.intent = 'approach';
+    } else if (opp.y < self.y - 75 && dist < 170 && roll < skill * 0.52) {
+      self.aiState.intent = 'antiAir';
+      self.aiState.wantCrouch = true;
+      self.aiState.wantSpecial = true;
+    } else if (dist > 340) {
+      if (roll < 0.38 + skill * 0.14) {
+        self.aiState.intent = 'zone';
+        self.aiState.wantSpecial = true;
+      } else if (roll < 0.68) {
+        self.aiState.intent = 'approach';
+      } else if (roll < 0.85) {
+        self.aiState.intent = 'approach';
+        self.aiState.wantJump = true;
+      } else {
+        self.aiState.intent = 'approach';
+        self.aiState.wantRoll = true;
+      }
+    } else if (dist > 165) {
+      if (roll < 0.32 + skill * 0.18) {
+        self.aiState.intent = 'pressure';
+        self.aiState.wantSpecial = true;
+      } else if (roll < 0.68) {
+        self.aiState.intent = 'approach';
+      } else if (roll < 0.82) {
+        self.aiState.intent = 'wait';
+      } else {
+        self.aiState.intent = 'retreat';
+      }
+    } else {
+      // Close quarters
+      if (roll < 0.34 + skill * 0.15) {
+        self.aiState.intent = 'pressure';
+        self.aiState.wantLight = true;
+      } else if (roll < 0.58 + skill * 0.1) {
+        self.aiState.intent = 'pressure';
+        self.aiState.wantHeavy = true;
+        self.aiState.wantCrouch = Math.random() < 0.38;
+      } else if (roll < 0.72 + skill * 0.08) {
+        self.aiState.intent = 'pressure';
+        self.aiState.wantSpecial = true;
+        self.aiState.wantCrouch = Math.random() < 0.45;
+      } else if (roll < 0.84) {
+        self.aiState.intent = 'block';
+        self.aiState.wantGuard = true;
+      } else if (roll < 0.92) {
+        self.aiState.intent = 'retreat';
+        self.aiState.wantRoll = true;
+      } else {
+        self.aiState.intent = 'retreat';
+      }
+    }
+  }
+
+  // Hit-confirm combo cancels when CPU lands a hit!
+  if (self.action === 'attack' && self.move && self.moveConnected && !self.moveBlocked) {
+    if (self.move.id === 'light1' && Math.random() < skill * 0.78) {
+      input.light = true;
+    } else if (self.move.id === 'light2' && Math.random() < skill * 0.72) {
+      input.heavy = true;
+    } else if (self.move.id === 'heavy' && Math.random() < skill * 0.62) {
+      setForward();
+      input.special = true;
+    } else if (self.move.kind === 'special' && self.meter >= MAX_METER && Math.random() < skill * 0.55) {
+      input.super = true;
+    } else if (self.move.kind === 'normal' && self.meter >= 30 && Math.random() < skill * 0.25) {
+      input.heavy = true;
+      input.special = true;
+    }
+  }
+
+  // Execute intent
+  switch (self.aiState.intent) {
+    case 'approach':
+      setForward();
+      if (self.aiState.wantJump) input.up = true;
+      if (self.aiState.wantRoll) input.roll = true;
+      if (dist < 120 && Math.random() < skill * 0.25) input.light = true;
+      break;
+    case 'retreat':
+      setBack();
+      if (self.aiState.wantRoll) input.roll = true;
+      break;
+    case 'block':
+      setBack();
+      input.guard = true;
+      if (opp.action === 'attack' && opp.move?.height === 'low') input.down = true;
+      break;
+    case 'zone':
+      if (self.aiState.wantSpecial) {
+        input.special = true;
+        self.aiState.wantSpecial = false;
       }
       break;
-    }
-    case 'special': {
-      setToward();
-      if (selfMeter >= 100 && dist < 200 && Math.random() < d.superUse) input.super = true;
-      else input.special = true;
+    case 'antiAir':
+      input.down = true;
+      if (self.aiState.wantSpecial) {
+        input.special = true;
+        self.aiState.wantSpecial = false;
+      }
       break;
-    }
-    default: break;
+    case 'pressure':
+      if (self.aiState.wantSuper) {
+        input.super = true;
+        self.aiState.wantSuper = false;
+      } else if (self.aiState.wantMax) {
+        input.down = true;
+        input.super = true;
+        self.aiState.wantMax = false;
+      } else if (self.aiState.wantLight) {
+        input.light = true;
+        self.aiState.wantLight = false;
+      } else if (self.aiState.wantHeavy) {
+        if (self.aiState.wantCrouch) input.down = true;
+        input.heavy = true;
+        self.aiState.wantHeavy = false;
+      } else if (self.aiState.wantSpecial) {
+        if (self.aiState.wantCrouch) input.down = true;
+        else setForward();
+        input.special = true;
+        if (self.meter >= 50 && Math.random() < skill * 0.3) {
+          input.heavy = true; // EX!
+        }
+        self.aiState.wantSpecial = false;
+      } else {
+        setForward();
+      }
+      break;
+    case 'wait':
+      break;
   }
 
-  // reaction block on incoming projectile-ish
-  if (oppAttacking && Math.random() < mem.blockChance * 0.5) {
-    input.guard = true;
-    setAway();
+  if (self.aiState.wantAssist) {
+    input.assist = true;
+    self.aiState.wantAssist = false;
   }
 
-  // low hp turtle
-  if (selfHp < 250 && Math.random() < 0.3) {
-    input.guard = true;
-    setAway();
-  }
-
-  void facingRight;
-  void frame;
-  void selfMeter;
-  void oppMeter;
   return input;
 }

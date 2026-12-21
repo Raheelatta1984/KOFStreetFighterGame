@@ -5,7 +5,19 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), viteSingleFile()],
-  server: { host: '0.0.0.0', port: 5173, allowedHosts: true },
-  preview: { host: '0.0.0.0', port: 4173, allowedHosts: true },
-  build: { assetsInlineLimit: 100000000, chunkSizeWarningLimit: 100000000 },
+  server: {
+    host: '0.0.0.0',
+    port: 5173,
+    allowedHosts: true,
+  },
+  preview: {
+    host: '0.0.0.0',
+    port: 4173,
+    allowedHosts: true,
+  },
+  build: {
+    outDir: 'dist',
+    assetsInlineLimit: 100000000,
+    chunkSizeWarningLimit: 10000,
+  },
 });
