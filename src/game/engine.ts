@@ -43,6 +43,7 @@ export const EMPTY_INPUT: InputState = {
   heavy: false,
   special: false,
   super: false,
+  max: false,
   roll: false,
   guard: false,
   assist: false,
@@ -191,6 +192,8 @@ export class FightingEngine {
       parrySuccessTimer: 0,
       maxModeTimer: 0,
       maxModeActive: false,
+      maxCharging: false,
+      maxChargeFrames: 0,
       comboCount: 0,
       comboTimer: 0,
       comboDamage: 0,
@@ -334,6 +337,8 @@ export class FightingEngine {
     p1.buffer = emptyBuffer();
     p1.maxModeActive = false;
     p1.maxModeTimer = 0;
+    p1.maxCharging = false;
+    p1.maxChargeFrames = 0;
 
     p2.x = 890;
     p2.y = GROUND_Y;
@@ -366,6 +371,8 @@ export class FightingEngine {
     p2.buffer = emptyBuffer();
     p2.maxModeActive = false;
     p2.maxModeTimer = 0;
+    p2.maxCharging = false;
+    p2.maxChargeFrames = 0;
 
     this.projectiles = [];
     this.strikers = [];
@@ -718,6 +725,50 @@ export class FightingEngine {
     if (f.invulnTimer > 0) f.invulnTimer--;
     if (f.flashTimer > 0) f.flashTimer--;
     if (f.parrySuccessTimer > 0) f.parrySuccessTimer--;
+
+    // Hold-to-charge MAX: hold the dedicated MAX input to build a visible charge,
+    // then release to spend 50 meter and burst into MAX Mode.
+    const chargeGrounded = f.y >= GROUND_Y - 0.5;
+    if (f.maxCharging) {
+      if (f.action !== 'maxCharge') {
+        f.maxCharging = false;
+        f.maxChargeFrames = 0;
+      } else if (input.max && chargeGrounded && f.meter >= 50) {
+        f.maxChargeFrames = Math.min(60, f.maxChargeFrames + 1);
+        f.actionFrame++;
+        if (this.frameCount % 3 === 0) {
+          const ratio = f.maxChargeFrames / 60;
+          this.spawnParticle({
+            x: f.x + (Math.random() - 0.5) * (30 + ratio * 48),
+            y: f.y - 48 - Math.random() * 82,
+            vx: (Math.random() - 0.5) * 32,
+            vy: -45 - ratio * 100,
+            size: 2 + ratio * 4,
+            color: ratio > 0.72 ? '#fff3a3' : '#fde047',
+            alpha: 0.9,
+            life: 22,
+            maxLife: 22,
+            kind: 'spark',
+          });
+        }
+        return;
+      } else {
+        const charged = f.maxChargeFrames >= 12 && chargeGrounded && f.meter >= 50;
+        f.maxCharging = false;
+        f.maxChargeFrames = 0;
+        if (charged) this.activateMaxMode(f);
+        else { f.action = 'idle'; f.actionFrame = 0; }
+        return;
+      }
+    }
+    if (input.max && !f.maxModeActive && chargeGrounded && f.meter >= 50 &&
+        (f.action === 'idle' || f.action === 'walkF' || f.action === 'walkB' || f.action === 'crouch')) {
+      f.maxCharging = true;
+      f.maxChargeFrames = 0;
+      f.action = 'maxCharge';
+      f.actionFrame = 0;
+      return;
+    }
 
     // MAX Mode drain
     if (f.maxModeActive) {
@@ -1171,6 +1222,8 @@ export class FightingEngine {
   }
 
   private activateMaxMode(f: FighterState): void {
+    f.maxCharging = false;
+    f.maxChargeFrames = 0;
     f.meter = Math.max(0, f.meter - 50);
     f.maxModeActive = true;
     f.maxModeTimer = MAX_MODE_DURATION;

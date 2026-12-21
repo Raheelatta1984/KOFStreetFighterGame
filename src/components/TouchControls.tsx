@@ -149,10 +149,10 @@ export const TouchControls: React.FC<TouchControlsProps> = ({ visible, onUpdate,
           </button>
           <button
             type="button"
-            {...bindBtn('super')}
-            className={btnCls('super', 'bg-gradient-to-br from-amber-300 to-rose-600 border-white text-slate-950', 'w-14 h-14 sm:w-16 sm:h-16')}
+            {...bindBtn('max')}
+            className={btnCls('max', 'bg-gradient-to-br from-amber-300 to-rose-600 border-white text-slate-950', 'w-14 h-14 sm:w-16 sm:h-16')}
           >
-            MAX
+            HOLD MAX
           </button>
         </div>
       </div>
