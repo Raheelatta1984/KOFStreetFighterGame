@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import SportsGame from './SportsGame';
+import '../sports-game.css';
 
 type Sport = { id: string; name: string; icon: string; formats: string; image: string; tint: string; tagline: string };
 const sports: Sport[] = [
@@ -19,12 +21,10 @@ export default function SportsHub({ onFight }: { onFight: () => void }) {
   const [team, setTeam] = useState(0);
   const [opponent, setOpponent] = useState(3);
   const [score, setScore] = useState<{ a: number; b: number; note: string } | null>(null);
+  const [playing, setPlaying] = useState(false);
   const select = (s: Sport) => { setSelected(s); setFormat(formats(s)[0]); setScore(null); };
-  const play = () => {
-    const a = 1 + Math.floor(Math.random() * 4), b = Math.floor(Math.random() * 4);
-    const notes: Record<string, string[]> = { cricket: ['Clean cover drive! Boundary!', 'What a delivery — stumps flying!', 'A huge six into the stands!', 'Brilliant running between the wickets.'], football: ['A curling shot finds the top corner!', 'What a last-ditch tackle!', 'The keeper makes a stunning save!', 'A perfect through ball!'], volleyball: ['Monster block at the net!', 'A thunderous cross-court spike!', 'What a diving save!', 'Ace serve — untouched!'], basketball: ['A smooth three from downtown!', 'Huge block at the rim!', 'Fast break, easy bucket!', 'Step-back jumper — nothing but net!'], wrestling: ['A dramatic counter!', 'The crowd is on its feet!', 'A spectacular aerial move!', 'What a comeback!'], mma: ['Sharp combination lands!', 'Beautiful takedown defense!', 'A perfectly timed counter!', 'The corner is fired up!'] };
-    setScore({ a, b, note: notes[selected.id][Math.floor(Math.random() * 4)] });
-  };
+  const play = () => { setPlaying(true); setScore(null); };
+  if (playing) return <SportsGame sport={selected.id} title={selected.name} format={format} image={selected.image} onExit={() => setPlaying(false)} />;
   return <main className="sports-hub">
     <section className="sports-hero"><div className="sports-hero-bg" style={{ backgroundImage: `linear-gradient(90deg,#080d18 3%,rgba(8,13,24,.82) 45%,rgba(8,13,24,.15)),url(${selected.image})` }} />
       <div className="hero-copy"><div className="eyebrow"><i/> THE ARENA · SYDNEY</div><h1>ALL SPORTS.<br/><em>ONE ARENA.</em></h1><p>Choose your game. Pick your format. Make a moment worth replaying.</p><div className="hero-chips"><span>✦ LIVE PLAY</span><span>♫ ORIGINAL ARENA AUDIO</span><span>◉ 60 FPS ACTION</span></div></div>
