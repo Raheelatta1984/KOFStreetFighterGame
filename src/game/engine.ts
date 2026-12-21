@@ -2247,7 +2247,8 @@ export class FightingEngine {
     const [p1, p2] = this.fighters;
     const midX = (p1.x + p2.x) * 0.5;
     const dist = Math.abs(p1.x - p2.x);
-    const targetZoom = clamp(1.13 - (dist - 220) / 1450, 1.0, 1.13);
+    // Tighter cinematic framing keeps the enlarged, larger-than-life fighters prominent.
+    const targetZoom = clamp(1.23 - (dist - 220) / 1600, 1.08, 1.23);
     this.cameraZoom = lerp(this.cameraZoom, targetZoom, 0.08);
     const halfViewW = 640 / this.cameraZoom;
     const targetX = clamp(midX, halfViewW, 1280 - halfViewW);
