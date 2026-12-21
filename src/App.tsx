@@ -9,11 +9,13 @@ import FighterHud from './components/FighterHud';
 import FighterSelect from './components/FighterSelect';
 import TouchControls from './components/TouchControls';
 import { MatchEndOverlay, PauseOverlay, StageClearOverlay, VsSplash } from './components/MatchOverlays';
+import SportsHub from './components/SportsHub';
+import './sports.css';
 
 const HIGH_KEY = 'hkxiv-highscore';
 
 export default function App() {
-  const [screen, setScreen] = useState<'select' | 'fight'>('select');
+  const [screen, setScreen] = useState<'hub' | 'select' | 'fight'>('hub');
   const [mode, setMode] = useState<GameMode>('arcade');
   const [difficulty, setDifficulty] = useState<Difficulty>('normal');
   const [p1, setP1] = useState<FighterId>('jax');
@@ -340,9 +342,9 @@ export default function App() {
     <div className="flex h-full flex-col bg-[#05070f] text-white">
       <header className="flex items-center justify-between border-b border-white/10 bg-black/60 px-3 py-2">
         <div className="flex items-center gap-2">
-          <span className="text-lg">🥊</span>
-          <span className="text-sm font-black tracking-[0.2em]">HARBOUR KINGS XIV</span>
-          <span className="hidden text-[10px] tracking-widest text-white/50 sm:inline">SYDNEY STREET BRAWL</span>
+          <span className="text-lg">🏟️</span>
+          <button onClick={() => setScreen('hub')} className="text-sm font-black tracking-[0.2em]">HARBOUR ARENA</button>
+          <span className="hidden text-[10px] tracking-widest text-white/50 sm:inline">SPORTS · ARCADE · SYDNEY</span>
         </div>
         <div className="flex items-center gap-2">
           {screen === 'fight' && (
@@ -357,6 +359,8 @@ export default function App() {
       </header>
 
       <div className="relative flex-1 overflow-hidden">
+        {screen === 'hub' && <SportsHub onFight={() => setScreen('select')} />}
+
         {screen === 'select' && (
           <FighterSelect
             mode={mode} setMode={setMode}
@@ -389,9 +393,9 @@ export default function App() {
         )}
       </div>
 
-      <footer className="border-t border-white/10 bg-black/60 px-3 py-1.5 text-center text-[10px] text-white/50">
+      {screen !== 'hub' && <footer className="border-t border-white/10 bg-black/60 px-3 py-1.5 text-center text-[10px] text-white/50">
         WASD/Arrows move · J light · K heavy · L special · U/Space Climax · Down+Super MAX · Shift roll · Hold back guard · E tag · Esc pause · M mute
-      </footer>
+      </footer>}
     </div>
   );
 }
