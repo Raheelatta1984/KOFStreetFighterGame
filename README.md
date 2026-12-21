@@ -27,7 +27,7 @@ A Street Fighter × King of Fighters XIV inspired browser fighting game set acro
 | Special art | `L` or `C` (combine with `↓` or `→`) |
 | EX Special | `Heavy + Special` (25% meter, or auto in MAX Mode) |
 | Climax Super | `U`, `V`, or `Space` |
-| MAX Charge / Burst | Hold `B` (or touch MAX) to charge; release to activate (50% meter, minimum 0.2s) |
+| MAX button | Tap `B` (or tap touch MAX) for the previous Super action; hold for 2 seconds to charge to 100%, then release to activate MAX Mode (50% meter) |
 | Dodge roll | `Shift` |
 | Guard / parry | Hold Back or `I` |
 | Striker assist / tag | `E` or `O` (`↓ + Assist` to tag) |

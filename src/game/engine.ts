@@ -734,10 +734,12 @@ export class FightingEngine {
         f.maxCharging = false;
         f.maxChargeFrames = 0;
       } else if (input.max && chargeGrounded && f.meter >= 50) {
-        f.maxChargeFrames = Math.min(60, f.maxChargeFrames + 1);
+        const wasReady = f.maxChargeFrames >= 120;
+        f.maxChargeFrames = Math.min(120, f.maxChargeFrames + 1);
         f.actionFrame++;
-        if (this.frameCount % 3 === 0) {
-          const ratio = f.maxChargeFrames / 60;
+        if (!wasReady && f.maxChargeFrames >= 120) this.addCallout(f.slot, 'MAX READY!', '#fde047');
+        if (!wasReady && this.frameCount % 3 === 0) {
+          const ratio = f.maxChargeFrames / 120;
           this.spawnParticle({
             x: f.x + (Math.random() - 0.5) * (30 + ratio * 48),
             y: f.y - 48 - Math.random() * 82,
@@ -753,12 +755,17 @@ export class FightingEngine {
         }
         return;
       } else {
-        const charged = f.maxChargeFrames >= 12 && chargeGrounded && f.meter >= 50;
+        const fullyCharged = f.maxChargeFrames >= 120 && chargeGrounded && f.meter >= 50;
         f.maxCharging = false;
         f.maxChargeFrames = 0;
-        if (charged) this.activateMaxMode(f);
-        else { f.action = 'idle'; f.actionFrame = 0; }
-        return;
+        if (fullyCharged) {
+          this.activateMaxMode(f);
+          return;
+        }
+        // A short press retains the old MAX-button action: Super (or Down+Super MAX burst).
+        f.action = 'idle';
+        f.actionFrame = 0;
+        f.buffer.super = 9;
       }
     }
     if (input.max && !f.maxModeActive && chargeGrounded && f.meter >= 50 &&
