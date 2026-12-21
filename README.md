@@ -27,12 +27,14 @@ A Street Fighter × King of Fighters XIV inspired browser fighting game set acro
 | Special art | `L` or `C` (combine with `↓` or `→`) |
 | EX Special | `Heavy + Special` (25% meter, or auto in MAX Mode) |
 | Climax Super | `U`, `V`, or `Space` |
-| MAX button | Tap `B` (or tap touch MAX) for the previous Super action; hold for 2 seconds to charge to 100%, then release to activate MAX Mode (50% meter) |
+| MAX button | Tap `B` (or tap touch MAX) for the previous Super action; hold for 0.6 seconds to charge to 100%, then release to activate MAX Mode (50% meter) |
 | Dodge roll | `Shift` |
 | Guard / parry | Hold Back or `I` |
 | Striker assist / tag | `E` or `O` (`↓ + Assist` to tag) |
 | Pause | `Esc` or `P` |
 | Mute | `M` |
+
+Pause (`Esc`/`P`) to open **Fight Modifiers**: half rival health, co-op second player (arrows + numpad), infinite MAX, three-shot power volleys, and directional power throws (use movement directions while firing).
 
 ### Local 2P Versus
 - **P1:** `WASD`, `F` light, `G` heavy, `H` special, `R` super, `Left Shift` roll, `Q` guard, `T` assist.

@@ -12,12 +12,14 @@ import {
   FighterState,
   FIXED_DT,
   GameMode,
+  GameOptions,
   GRAVITY,
   GROUND_Y,
   HudSnapshot,
   InputState,
   MAX_GUARD,
   MAX_METER,
+  MAX_CHARGE_FRAMES,
   MAX_MODE_DURATION,
   MoveDef,
   Particle,
@@ -55,6 +57,7 @@ function emptyBuffer(): EdgePresses {
     heavy: 0,
     special: 0,
     super: 0,
+    max: 0,
     roll: 0,
     guard: 0,
     assist: 0,
@@ -100,6 +103,13 @@ export class FightingEngine {
   public p1Score = 0;
   public p2Score = 0;
   public perfectRoundWon = false;
+  public gameOptions: GameOptions = {
+    halfOpponentHealth: false,
+    coOpPlayer: false,
+    infiniteMax: false,
+    multiPowerThrows: false,
+    directionalPowerThrows: false,
+  };
 
   public fighters: [FighterState, FighterState];
   public projectiles: ActiveProjectile[] = [];
@@ -388,6 +398,15 @@ export class FightingEngine {
     this.bannerSubtext =
       this.loopNumber > 1 ? `LOOP ${this.loopNumber} · ${this.currentStage.name}` : this.currentStage.name;
     this.bannerAccent = this.currentStage.accentColor;
+    p2.isCpu = this.mode !== 'versus' && !this.gameOptions.coOpPlayer;
+    if (this.gameOptions.halfOpponentHealth) this.applyHalfOpponentHealth();
+    if (this.gameOptions.infiniteMax) {
+      for (const fighter of this.fighters) if (!fighter.isCpu) {
+        fighter.meter = MAX_METER;
+        fighter.maxModeActive = true;
+        fighter.maxModeTimer = MAX_MODE_DURATION;
+      }
+    }
     soundEngine.setIntense(false);
   }
 
@@ -397,6 +416,27 @@ export class FightingEngine {
     this.positionForRoundStart();
     soundEngine.playRoundChime(false);
     this.emitHud(true);
+  }
+
+  public setGameOption<K extends keyof GameOptions>(key: K, value: GameOptions[K]): void {
+    this.gameOptions[key] = value;
+    if (key === 'coOpPlayer') this.fighters[1].isCpu = this.mode !== 'versus' && !value;
+    if (key === 'halfOpponentHealth' && value) this.applyHalfOpponentHealth();
+    if (key === 'infiniteMax' && value) {
+      for (const fighter of this.fighters) if (!fighter.isCpu) {
+        fighter.meter = MAX_METER;
+        fighter.maxModeActive = true;
+        fighter.maxModeTimer = MAX_MODE_DURATION;
+      }
+    }
+    this.emitHud(true);
+  }
+
+  private applyHalfOpponentHealth(): void {
+    const opponent = this.fighters[1];
+    opponent.hp = Math.min(opponent.hp, Math.ceil(opponent.maxHp * 0.5));
+    opponent.displayHp = Math.min(opponent.displayHp, opponent.hp);
+    opponent.teamHp[opponent.teamIndex] = opponent.hp;
   }
 
   public togglePause(): void {
@@ -691,6 +731,7 @@ export class FightingEngine {
       'heavy',
       'special',
       'super',
+      'max',
       'roll',
       'guard',
       'assist',
@@ -729,17 +770,22 @@ export class FightingEngine {
     // Hold-to-charge MAX: hold the dedicated MAX input to build a visible charge,
     // then release to spend 50 meter and burst into MAX Mode.
     const chargeGrounded = f.y >= GROUND_Y - 0.5;
+    if (f.buffer.max > 0) {
+      f.buffer.max = 0;
+      // In always-on MAX, MAX-button taps remain useful as a powered Super.
+      if (f.maxModeActive) f.buffer.super = 9;
+    }
     if (f.maxCharging) {
       if (f.action !== 'maxCharge') {
         f.maxCharging = false;
         f.maxChargeFrames = 0;
       } else if (input.max && chargeGrounded && f.meter >= 50) {
-        const wasReady = f.maxChargeFrames >= 120;
-        f.maxChargeFrames = Math.min(120, f.maxChargeFrames + 1);
+        const wasReady = f.maxChargeFrames >= MAX_CHARGE_FRAMES;
+        f.maxChargeFrames = Math.min(MAX_CHARGE_FRAMES, f.maxChargeFrames + 1);
         f.actionFrame++;
-        if (!wasReady && f.maxChargeFrames >= 120) this.addCallout(f.slot, 'MAX READY!', '#fde047');
+        if (!wasReady && f.maxChargeFrames >= MAX_CHARGE_FRAMES) this.addCallout(f.slot, 'MAX READY!', '#fde047');
         if (!wasReady && this.frameCount % 3 === 0) {
-          const ratio = f.maxChargeFrames / 120;
+          const ratio = f.maxChargeFrames / MAX_CHARGE_FRAMES;
           this.spawnParticle({
             x: f.x + (Math.random() - 0.5) * (30 + ratio * 48),
             y: f.y - 48 - Math.random() * 82,
@@ -755,7 +801,7 @@ export class FightingEngine {
         }
         return;
       } else {
-        const fullyCharged = f.maxChargeFrames >= 120 && chargeGrounded && f.meter >= 50;
+        const fullyCharged = f.maxChargeFrames >= MAX_CHARGE_FRAMES && chargeGrounded && f.meter >= 50;
         f.maxCharging = false;
         f.maxChargeFrames = 0;
         if (fullyCharged) {
@@ -777,9 +823,17 @@ export class FightingEngine {
       return;
     }
 
+    // Infinite MAX option continuously refills meter and prevents the mode timer from draining.
+    const infiniteMaxForFighter = this.gameOptions.infiniteMax && !f.isCpu;
+    if (infiniteMaxForFighter) {
+      f.meter = MAX_METER;
+      f.maxModeActive = true;
+      f.maxModeTimer = MAX_MODE_DURATION;
+    }
+
     // MAX Mode drain
     if (f.maxModeActive) {
-      f.maxModeTimer -= 1;
+      if (!infiniteMaxForFighter) f.maxModeTimer -= 1;
       if (this.frameCount % 4 === 0) {
         this.spawnParticle({
           x: f.x + (Math.random() - 0.5) * 58,
@@ -794,7 +848,7 @@ export class FightingEngine {
           kind: 'ember',
         });
       }
-      if (f.maxModeTimer <= 0) {
+      if (!infiniteMaxForFighter && f.maxModeTimer <= 0) {
         f.maxModeActive = false;
         f.maxModeTimer = 0;
       }
@@ -993,7 +1047,7 @@ export class FightingEngine {
       // Spawn projectile on designated frame
       if (move.projectile && !f.projectileFired && f.actionFrame >= (move.projectileFrame ?? move.startup)) {
         f.projectileFired = true;
-        this.spawnProjectile(f, move);
+        this.spawnProjectile(f, move, input);
       }
 
       // Combo cancel window!
@@ -1612,39 +1666,56 @@ export class FightingEngine {
     }
   }
 
-  private spawnProjectile(f: FighterState, move: MoveDef): void {
+  private spawnProjectile(f: FighterState, move: MoveDef, input: InputState): void {
     if (!move.projectile) return;
     const p = move.projectile;
-    this.projectiles.push({
-      id: this.nextProjId++,
-      ownerSlot: f.slot,
-      x: f.x + f.facing * p.offsetX,
-      y: p.groundHug ? GROUND_Y + p.offsetY : f.y + p.offsetY,
-      vx: f.facing * p.speedX,
-      vy: p.speedY ?? 0,
-      facing: f.facing,
-      width: p.width,
-      height: p.height,
-      color: p.color,
-      secondaryColor: p.secondaryColor,
-      style: p.style,
-      damage: move.damage,
-      chipDamage: move.chipDamage,
-      guardDamage: move.guardDamage,
-      hitstun: move.hitstun,
-      blockstun: move.blockstun,
-      hitstop: move.hitstop,
-      knockbackX: move.knockbackX,
-      knockbackY: move.knockbackY,
-      launch: !!move.launch,
-      knockdown: !!move.knockdown,
-      hitsLeft: p.hits,
-      life: p.life,
-      maxLife: p.life,
-      pierce: !!p.pierce,
-      hitCooldown: 0,
-      isEx: move.kind === 'ex',
-    });
+    let dx: number = f.facing;
+    let dy = 0;
+    if (this.gameOptions.directionalPowerThrows) {
+      if (input.left || input.right) dx = input.right ? 1 : -1;
+      if (input.up || input.down) dy = input.down ? 1 : -1;
+      if (!input.left && !input.right && (input.up || input.down)) dx = 0;
+    }
+    const length = Math.hypot(dx, dy) || 1;
+    dx /= length;
+    dy /= length;
+    const fanAngles = this.gameOptions.multiPowerThrows ? [-0.2, 0, 0.2] : [0];
+    for (const fan of fanAngles) {
+      const cos = Math.cos(fan);
+      const sin = Math.sin(fan);
+      const vx = (dx * cos - dy * sin) * p.speedX;
+      const vy = (dx * sin + dy * cos) * p.speedX + (p.speedY ?? 0);
+      this.projectiles.push({
+        id: this.nextProjId++,
+        ownerSlot: f.slot,
+        x: f.x + f.facing * p.offsetX,
+        y: p.groundHug ? GROUND_Y + p.offsetY : f.y + p.offsetY,
+        vx,
+        vy: p.groundHug ? (p.speedY ?? 0) : vy,
+        facing: (vx > 0 ? 1 : vx < 0 ? -1 : f.facing) as 1 | -1,
+        width: p.width,
+        height: p.height,
+        color: p.color,
+        secondaryColor: p.secondaryColor,
+        style: p.style,
+        damage: move.damage,
+        chipDamage: move.chipDamage,
+        guardDamage: move.guardDamage,
+        hitstun: move.hitstun,
+        blockstun: move.blockstun,
+        hitstop: move.hitstop,
+        knockbackX: move.knockbackX,
+        knockbackY: move.knockbackY,
+        launch: !!move.launch,
+        knockdown: !!move.knockdown,
+        hitsLeft: p.hits,
+        life: p.life,
+        maxLife: p.life,
+        pierce: !!p.pierce,
+        hitCooldown: 0,
+        isEx: move.kind === 'ex',
+      });
+    }
     soundEngine.playProjectile();
     this.spawnRing(f.x + f.facing * p.offsetX, f.y + p.offsetY, p.color, 42);
   }
@@ -2081,6 +2152,16 @@ export class FightingEngine {
     f.dizzyTimer = 0;
     f.stunTimer = 0;
     f.knockdownTimer = 0;
+    if (f.slot === 1 && this.gameOptions.halfOpponentHealth) {
+      f.hp = Math.ceil(f.maxHp * 0.5);
+      f.displayHp = f.hp;
+      f.teamHp[f.teamIndex] = f.hp;
+    }
+    if (this.gameOptions.infiniteMax && !f.isCpu) {
+      f.meter = MAX_METER;
+      f.maxModeActive = true;
+      f.maxModeTimer = MAX_MODE_DURATION;
+    }
   }
 
   private advanceAfterRoundOver(): void {

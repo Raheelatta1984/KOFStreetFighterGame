@@ -7,7 +7,7 @@ import { soundEngine } from './game/audio';
 import { EMPTY_INPUT, FightingEngine } from './game/engine';
 import { FIGHTER_IDS } from './game/fighters';
 import { GameRenderer } from './game/renderer';
-import { Difficulty, FighterId, GameMode, HudSnapshot, InputState } from './game/types';
+import { Difficulty, FighterId, GameMode, GameOptions, HudSnapshot, InputState } from './game/types';
 import { isTouchCapable } from './utils/helpers';
 import SportsHub from './components/SportsHub';
 import './sports.css';
@@ -20,9 +20,15 @@ export function App() {
   const pressedCodesRef = useRef<Set<string>>(new Set());
   const touchInputRef = useRef<InputState>({ ...EMPTY_INPUT });
   const modeRef = useRef<GameMode>('arcade');
+  const coopRef = useRef(false);
 
   const [hud, setHud] = useState<HudSnapshot | null>(null);
   const [showSportsHub, setShowSportsHub] = useState(true);
+  const [gameOptions, setGameOptions] = useState<GameOptions>({
+    halfOpponentHealth: false, coOpPlayer: false, infiniteMax: false,
+    multiPowerThrows: false, directionalPowerThrows: false,
+  });
+  coopRef.current = gameOptions.coOpPlayer;
   const [mode, setMode] = useState<GameMode>('arcade');
   const [difficulty, setDifficulty] = useState<Difficulty>('normal');
   const [stageIndex, setStageIndex] = useState<number>(0);
@@ -72,10 +78,10 @@ export function App() {
     }
 
     const p1: InputState = {
-      left: has('KeyA', 'ArrowLeft') || t.left,
-      right: has('KeyD', 'ArrowRight') || t.right,
-      up: has('KeyW', 'ArrowUp') || t.up,
-      down: has('KeyS', 'ArrowDown') || t.down,
+      left: has('KeyA') || (!coopRef.current && has('ArrowLeft')) || t.left,
+      right: has('KeyD') || (!coopRef.current && has('ArrowRight')) || t.right,
+      up: has('KeyW') || (!coopRef.current && has('ArrowUp')) || t.up,
+      down: has('KeyS') || (!coopRef.current && has('ArrowDown')) || t.down,
       light: has('KeyJ', 'KeyZ') || t.light,
       heavy: has('KeyK', 'KeyX') || t.heavy,
       special: has('KeyL', 'KeyC') || t.special,
@@ -86,7 +92,13 @@ export function App() {
       assist: has('KeyE', 'KeyO') || t.assist,
     };
 
-    return { p1, p2: { ...EMPTY_INPUT } };
+    const p2: InputState = coopRef.current ? {
+      left: has('ArrowLeft'), right: has('ArrowRight'), up: has('ArrowUp'), down: has('ArrowDown'),
+      light: has('Digit1', 'Numpad1'), heavy: has('Digit2', 'Numpad2'),
+      special: has('Digit3', 'Numpad3'), super: has('Digit0', 'Numpad0'),
+      max: has('NumpadDecimal'), roll: has('ShiftRight'), guard: has('Slash'), assist: has('Enter', 'NumpadEnter'),
+    } : { ...EMPTY_INPUT };
+    return { p1, p2 };
   }, []);
 
   // Initialize engine, renderer, canvas DPR sizing & requestAnimationFrame loop
@@ -241,6 +253,11 @@ export function App() {
     });
   };
 
+  const handleGameOptionChange = <K extends keyof GameOptions>(key: K, value: GameOptions[K]) => {
+    engineRef.current?.setGameOption(key, value);
+    setGameOptions(previous => ({ ...previous, [key]: value }));
+  };
+
   const handleTouchUpdate = useCallback((partial: Partial<InputState>) => {
     soundEngine.unlock();
     touchInputRef.current = { ...touchInputRef.current, ...partial };
@@ -311,6 +328,8 @@ export function App() {
             touchInputRef.current = { ...EMPTY_INPUT };
             engineRef.current?.returnToSelect();
           }}
+          gameOptions={gameOptions}
+          onGameOptionChange={handleGameOptionChange}
         />
       )}
       {showSportsHub && <div className="absolute inset-0 z-50"><SportsHub onFight={() => { setShowSportsHub(false); engineRef.current?.returnToSelect(); }} /></div>}

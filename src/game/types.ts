@@ -71,6 +71,7 @@ export const MAX_METER = 100;
 export const MAX_GUARD = 100;
 export const ROUND_TIME = 99;
 export const MAX_MODE_DURATION = 480; // 8 seconds @ 60Hz
+export const MAX_CHARGE_FRAMES = 36; // 0.6 seconds @ 60Hz
 export const ASSIST_COOLDOWN = 300; // 5 seconds @ 60Hz
 export const TAG_COOLDOWN = 360; // 6 seconds @ 60Hz
 
@@ -226,6 +227,7 @@ export interface EdgePresses {
   heavy: number;
   special: number;
   super: number;
+  max: number;
   roll: number;
   guard: number;
   assist: number;
@@ -433,6 +435,14 @@ export interface FighterHudSnapshot {
   accentColor: string;
   specialNames: FighterDef['specialNames'];
   dizzy: boolean;
+}
+
+export interface GameOptions {
+  halfOpponentHealth: boolean;
+  coOpPlayer: boolean;
+  infiniteMax: boolean;
+  multiPowerThrows: boolean;
+  directionalPowerThrows: boolean;
 }
 
 export interface HudSnapshot {

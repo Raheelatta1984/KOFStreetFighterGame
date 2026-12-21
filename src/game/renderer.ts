@@ -5,6 +5,7 @@ import {
   FighterDef,
   FighterState,
   GROUND_Y,
+  MAX_CHARGE_FRAMES,
   Particle,
   StageDef,
   StrikerEntity,
@@ -497,7 +498,7 @@ export class GameRenderer {
 
     // MAX charge is readable in-world: rising energy ring, label and progress bar.
     if (f.maxCharging) {
-      const ratio = Math.min(1, f.maxChargeFrames / 120);
+      const ratio = Math.min(1, f.maxChargeFrames / MAX_CHARGE_FRAMES);
       const pulse = 1 + Math.sin(frameCount * 0.32) * 0.08;
       ctx.save();
       ctx.translate(f.x, f.y - 154);

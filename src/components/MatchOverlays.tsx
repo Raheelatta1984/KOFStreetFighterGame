@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight, Play, RotateCcw, Trophy, Users } from 'lucide-react';
-import { HudSnapshot } from '../game/types';
+import { GameOptions, HudSnapshot } from '../game/types';
 import { formatScore } from '../utils/helpers';
 
 interface MatchOverlaysProps {
@@ -12,6 +12,8 @@ interface MatchOverlaysProps {
   onEndlessLoop: () => void;
   onContinue: () => void;
   onReturnSelect: () => void;
+  gameOptions: GameOptions;
+  onGameOptionChange: <K extends keyof GameOptions>(key: K, value: GameOptions[K]) => void;
 }
 
 export const MatchOverlays: React.FC<MatchOverlaysProps> = ({
@@ -23,6 +25,8 @@ export const MatchOverlays: React.FC<MatchOverlaysProps> = ({
   onEndlessLoop,
   onContinue,
   onReturnSelect,
+  gameOptions,
+  onGameOptionChange,
 }) => {
   if (hud.screen === 'vs') {
     return (
@@ -73,7 +77,7 @@ export const MatchOverlays: React.FC<MatchOverlaysProps> = ({
   if (hud.screen === 'paused') {
     return (
       <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/72 backdrop-blur-sm p-4">
-        <div className="w-full max-w-md bg-slate-950/95 border-2 border-amber-300/70 p-6 flex flex-col gap-4 shadow-2xl">
+        <div className="w-full max-w-md max-h-[92vh] overflow-y-auto bg-slate-950/95 border-2 border-amber-300/70 p-5 sm:p-6 flex flex-col gap-4 shadow-2xl">
           <div className="text-center border-b border-white/15 pb-3">
             <h2 className="font-arcade italic font-black text-4xl text-amber-300 tracking-wider">PAUSED</h2>
             <p className="text-xs uppercase tracking-widest text-slate-300">{hud.stage.name}</p>
@@ -83,9 +87,29 @@ export const MatchOverlays: React.FC<MatchOverlaysProps> = ({
             <div className="font-black text-cyan-300 uppercase tracking-wider">Quick Move List ({hud.p1.name})</div>
             <div>• <b>J/Z</b> Light · <b>K/X</b> Heavy · <b>L/C</b> {hud.p1.specialNames.s1}</div>
             <div>• <b>↓+L</b> {hud.p1.specialNames.s2} · <b>→+L</b> {hud.p1.specialNames.s3}</div>
-            <div>• <b>K+L</b> EX Move · <b>↓+Space</b> MAX Burst · <b>Space</b> {hud.p1.specialNames.super}</div>
+            <div>• <b>K+L</b> EX Move · <b>MAX / B</b> tap Super, hold 0.6s then release for MAX</div>
+            <div>• <b>Space</b> {hud.p1.specialNames.super}</div>
             <div>• <b>Shift</b> Dodge Roll · <b>Back / I</b> Guard &amp; Parry · <b>E/O</b> Assist/Tag</div>
           </div>
+
+          <section className="border border-amber-300/25 bg-slate-900/80 p-3 space-y-2">
+            <div className="flex items-center justify-between">
+              <h3 className="text-[11px] font-black tracking-widest text-amber-200 uppercase">Fight Modifiers</h3>
+              <span className="text-[9px] text-slate-500">Applies immediately</span>
+            </div>
+            {([
+              ['halfOpponentHealth', 'Rival at half health', 'Set the active rival to 50% HP'],
+              ['coOpPlayer', 'Co-op: second player joins', 'P2 plays with arrows + numpad'],
+              ['infiniteMax', 'MAX power always on', 'Unlimited MAX meter and duration'],
+              ['multiPowerThrows', 'Power volley', 'Throw three projectiles in a fan'],
+              ['directionalPowerThrows', 'Directional throws', 'Aim projectiles with up/down/left/right'],
+            ] as const).map(([key, label, detail]) => (
+              <label key={key} className="flex items-center justify-between gap-3 rounded bg-black/25 px-2.5 py-2 cursor-pointer">
+                <span><b className="block text-[10px] text-white">{label}</b><small className="text-[9px] text-slate-400">{detail}</small></span>
+                <input type="checkbox" checked={gameOptions[key]} onChange={e => onGameOptionChange(key, e.target.checked)} className="accent-amber-400 h-4 w-4 shrink-0" />
+              </label>
+            ))}
+          </section>
 
           <div className="flex flex-col gap-2">
             <button
