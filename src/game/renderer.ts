@@ -462,8 +462,8 @@ export class GameRenderer {
     }
 
     // 2. MAX charge / MAX Mode / Super aura
-    if (f.maxCharging || f.maxModeActive || f.move?.kind === 'super') {
-      const auraColor = f.maxCharging || f.maxModeActive ? '#fde047' : f.def.palette.energy;
+    if (f.action === 'recharge' || f.maxCharging || f.maxModeActive || f.move?.kind === 'super') {
+      const auraColor = f.action === 'recharge' ? '#67e8f9' : f.maxCharging || f.maxModeActive ? '#fde047' : f.def.palette.energy;
       ctx.save();
       ctx.translate(f.x, f.y - 88);
       const pulse = 1 + Math.sin(frameCount * 0.35) * 0.09;
@@ -518,6 +518,18 @@ export class GameRenderer {
       ctx.fillRect(-34, 35, 68, 7);
       ctx.fillStyle = '#fde047';
       ctx.fillRect(-32, 37, 64 * ratio, 3);
+      ctx.restore();
+    }
+
+    if (f.action === 'recharge') {
+      ctx.save();
+      ctx.translate(f.x, f.y - 150);
+      ctx.fillStyle = '#a5f3fc';
+      ctx.font = '900 12px system-ui';
+      ctx.textAlign = 'center';
+      ctx.shadowColor = '#22d3ee';
+      ctx.shadowBlur = 8;
+      ctx.fillText(f.meter >= 100 ? 'POWER FULL' : 'POWER RECHARGE', 0, 0);
       ctx.restore();
     }
 
@@ -675,6 +687,16 @@ export class GameRenderer {
           rThigh: deg(-18),
           rShin: deg(14),
         };
+      case 'recharge': {
+        const pulse = Math.sin(frame * 0.18);
+        return {
+          bodyY: -2 - Math.abs(pulse) * 2,
+          bodyLean: deg(-2), headTilt: deg(0),
+          lUpperArm: deg(-70 + pulse * 5), lForeArm: deg(-95),
+          rUpperArm: deg(70 - pulse * 5), rForeArm: deg(-95),
+          lThigh: deg(4), lShin: deg(5), rThigh: deg(-4), rShin: deg(5),
+        };
+      }
       case 'maxCharge': {
         const pulse = Math.sin(frame * 0.22);
         return {

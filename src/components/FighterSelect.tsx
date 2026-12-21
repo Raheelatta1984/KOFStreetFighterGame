@@ -431,6 +431,7 @@ export const FighterSelect: React.FC<FighterSelectProps> = ({
               <span className="text-slate-400">Light / Heavy</span><span>J,Z / K,X</span>
               <span className="text-slate-400">Special / EX</span><span>L,C / K+L</span>
               <span className="text-slate-400">Climax Super</span><span>U, V, Space</span>
+              <span className="text-slate-400">Quick recharge / Power</span><span>Hold Y / tap N</span>
               <span className="text-slate-400">MAX button</span><span>Tap: Super · hold 0.6s + release: MAX</span>
               <span className="text-slate-400">Roll / Parry / Tag</span><span>Shift / I / E,O</span>
             </div>
@@ -441,6 +442,7 @@ export const FighterSelect: React.FC<FighterSelectProps> = ({
               <span className="text-slate-400">Move</span><span>WASD</span>
               <span className="text-slate-400">Light / Heavy</span><span>F / G</span>
               <span className="text-slate-400">Special / Super</span><span>H / R</span>
+              <span className="text-slate-400">Quick charge / Power</span><span>Y / N</span>
               <span className="text-slate-400">Roll / Guard / Assist</span><span>L-Shift / Q / T</span>
             </div>
           </div>
@@ -450,6 +452,7 @@ export const FighterSelect: React.FC<FighterSelectProps> = ({
               <span className="text-slate-400">Move</span><span>Arrow Keys</span>
               <span className="text-slate-400">Light / Heavy</span><span>1 / 2</span>
               <span className="text-slate-400">Special / Super</span><span>3 / 0</span>
+              <span className="text-slate-400">Quick charge / Power</span><span>Num− / Num+</span>
               <span className="text-slate-400">Roll / Guard / Assist</span><span>R-Shift / / / Enter</span>
             </div>
           </div>

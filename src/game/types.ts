@@ -41,6 +41,7 @@ export type MoveKind =
 export type FighterAction =
   | 'idle'
   | 'maxCharge'
+  | 'recharge'
   | 'walkF'
   | 'walkB'
   | 'crouch'
@@ -217,6 +218,8 @@ export interface InputState {
   special: boolean;
   super: boolean;
   max: boolean;
+  recharge: boolean;
+  power: boolean;
   roll: boolean;
   guard: boolean;
   assist: boolean;

@@ -56,6 +56,8 @@ export function App() {
         special: has('KeyH') || t.special,
         super: has('KeyR') || t.super,
         max: has('KeyB') || t.max,
+        recharge: has('KeyY') || t.recharge,
+        power: has('KeyN') || t.power,
         roll: has('ShiftLeft') || t.roll,
         guard: has('KeyQ') || t.guard,
         assist: has('KeyT') || t.assist,
@@ -70,6 +72,8 @@ export function App() {
         special: has('Digit3', 'Numpad3'),
         super: has('Digit0', 'Numpad0'),
         max: has('NumpadDecimal'),
+        recharge: has('NumpadSubtract'),
+        power: has('NumpadAdd'),
         roll: has('ShiftRight'),
         guard: has('Slash'),
         assist: has('Enter', 'NumpadEnter'),
@@ -87,6 +91,8 @@ export function App() {
       special: has('KeyL', 'KeyC') || t.special,
       super: has('KeyU', 'KeyV', 'Space') || t.super,
       max: has('KeyB') || t.max,
+      recharge: has('KeyY') || t.recharge,
+      power: has('KeyN') || t.power,
       roll: has('ShiftLeft', 'ShiftRight') || t.roll,
       guard: has('KeyI') || t.guard,
       assist: has('KeyE', 'KeyO') || t.assist,
@@ -96,7 +102,7 @@ export function App() {
       left: has('ArrowLeft'), right: has('ArrowRight'), up: has('ArrowUp'), down: has('ArrowDown'),
       light: has('Digit1', 'Numpad1'), heavy: has('Digit2', 'Numpad2'),
       special: has('Digit3', 'Numpad3'), super: has('Digit0', 'Numpad0'),
-      max: has('NumpadDecimal'), roll: has('ShiftRight'), guard: has('Slash'), assist: has('Enter', 'NumpadEnter'),
+      max: has('NumpadDecimal'), recharge: has('NumpadSubtract'), power: has('NumpadAdd'), roll: has('ShiftRight'), guard: has('Slash'), assist: has('Enter', 'NumpadEnter'),
     } : { ...EMPTY_INPUT };
     return { p1, p2 };
   }, []);

@@ -46,6 +46,8 @@ export const EMPTY_INPUT: InputState = {
   special: false,
   super: false,
   max: false,
+  recharge: false,
+  power: false,
   roll: false,
   guard: false,
   assist: false,
@@ -746,6 +748,8 @@ export class FightingEngine {
       }
     }
 
+    if (input.power && !f.prevInput.power) f.buffer.super = 9;
+
     const backPressed = f.facing === 1 ? input.left && !f.prevInput.left : input.right && !f.prevInput.right;
     if (backPressed || (input.guard && !f.prevInput.guard)) {
       f.parryWindow = 12; // crisp 12-frame parry timing window!
@@ -766,6 +770,28 @@ export class FightingEngine {
     if (f.invulnTimer > 0) f.invulnTimer--;
     if (f.flashTimer > 0) f.flashTimer--;
     if (f.parrySuccessTimer > 0) f.parrySuccessTimer--;
+
+    // Dedicated quick-recharge action: stationary fighters refill meter at 75/sec.
+    const rechargeGrounded = f.y >= GROUND_Y - 0.5;
+    const canRecharge = f.action === 'idle' || f.action === 'walkF' || f.action === 'walkB' || f.action === 'crouch' || f.action === 'recharge';
+    if (input.recharge && rechargeGrounded && canRecharge && f.meter < MAX_METER) {
+      f.action = 'recharge';
+      f.actionFrame++;
+      f.vx *= 0.55;
+      f.meter = Math.min(MAX_METER, f.meter + 1.25);
+      if (this.frameCount % 4 === 0) {
+        this.spawnParticle({
+          x: f.x + (Math.random() - 0.5) * 56,
+          y: f.y - 26 - Math.random() * 98,
+          vx: (Math.random() - 0.5) * 24,
+          vy: -65 - Math.random() * 55,
+          size: 3 + Math.random() * 3,
+          color: '#67e8f9', alpha: 0.85, life: 24, maxLife: 24, kind: 'spark',
+        });
+      }
+      return;
+    }
+    if (f.action === 'recharge') { f.action = 'idle'; f.actionFrame = 0; }
 
     // Hold-to-charge MAX: hold the dedicated MAX input to build a visible charge,
     // then release to spend 50 meter and burst into MAX Mode.

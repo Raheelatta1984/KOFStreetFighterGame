@@ -88,8 +88,8 @@ export const MatchOverlays: React.FC<MatchOverlaysProps> = ({
             <div>• <b>J/Z</b> Light · <b>K/X</b> Heavy · <b>L/C</b> {hud.p1.specialNames.s1}</div>
             <div>• <b>↓+L</b> {hud.p1.specialNames.s2} · <b>→+L</b> {hud.p1.specialNames.s3}</div>
             <div>• <b>K+L</b> EX Move · <b>MAX / B</b> tap Super, hold 0.6s then release for MAX</div>
-            <div>• <b>Space</b> {hud.p1.specialNames.super}</div>
-            <div>• <b>Shift</b> Dodge Roll · <b>Back / I</b> Guard &amp; Parry · <b>E/O</b> Assist/Tag</div>
+            <div>• <b>Space</b> {hud.p1.specialNames.super} · <b>POWER / N</b> One-button Climax</div>
+            <div>• <b>CHARGE / Y</b> Rapid meter recharge · <b>Shift</b> Roll · <b>Back / I</b> Guard &amp; Parry · <b>E/O</b> Assist/Tag</div>
           </div>
 
           <section className="border border-amber-300/25 bg-slate-900/80 p-3 space-y-2">

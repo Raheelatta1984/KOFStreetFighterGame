@@ -100,6 +100,10 @@ export const TouchControls: React.FC<TouchControlsProps> = ({ visible, onUpdate,
       {/* Right: Arcade Action Buttons */}
       <div className="pointer-events-auto flex flex-col items-end gap-2 touch-none">
         <div className="flex items-center gap-2">
+          <button type="button" {...bindBtn('recharge')} className={btnCls('recharge', 'bg-cyan-700/90 border-cyan-200 text-white', 'w-14 h-10 sm:w-16 sm:h-11 rounded-xl')}>CHARGE</button>
+          <button type="button" {...bindBtn('power')} className={btnCls('power', 'bg-fuchsia-600/90 border-fuchsia-200 text-white', 'w-14 h-10 sm:w-16 sm:h-11 rounded-xl')}>POWER</button>
+        </div>
+        <div className="flex items-center gap-2">
           {showTag && (
             <button
               type="button"
