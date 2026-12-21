@@ -6,13 +6,43 @@ type Ball = { x: number; y: number; vx: number; vy: number; lastTouch: number };
 const W=960,H=540;
 const emoji:Record<string,string>={cricket:'🏏',football:'⚽',volleyball:'🏐',basketball:'🏀',wrestling:'🤼',mma:'🥊'};
 const goalTerms:Record<string,string>={cricket:'RUNS',football:'GOALS',volleyball:'POINTS',basketball:'POINTS',wrestling:'FALLS',mma:'KNOCKDOWNS'};
+
+const paintArena=(c:CanvasRenderingContext2D,sport:string)=>{
+ const white='rgba(255,255,255,.78)';c.lineWidth=2;c.strokeStyle=white;
+ if(sport==='cricket'){
+  c.fillStyle='#164b32';c.fillRect(0,75,W,H-75);c.fillStyle='#236b43';c.beginPath();c.ellipse(W/2,H/2+30,410,205,0,0,Math.PI*2);c.fill();c.strokeStyle='#d8ca9d';c.lineWidth=4;c.beginPath();c.ellipse(W/2,H/2+30,390,184,0,0,Math.PI*2);c.stroke();c.fillStyle='#b89a67';c.fillRect(W/2-37,183,74,218);c.fillStyle='#eee2bd';for(let i=0;i<3;i++){c.fillRect(W/2-16+i*16,177,4,13);c.fillRect(W/2-16+i*16,395,4,13)}c.strokeStyle='#ffffff55';c.beginPath();c.moveTo(W/2-37,184);c.lineTo(W/2-37,401);c.moveTo(W/2+37,184);c.lineTo(W/2+37,401);c.stroke();c.fillStyle='#f2d98a';c.font='bold 11px system-ui';c.fillText('CREASE',W/2,169);return;
+ }
+ if(sport==='football'){
+  c.fillStyle='#21653d';c.fillRect(0,75,W,H-75);for(let i=0;i<8;i++){c.fillStyle=i%2?'#286c41':'#23633b';c.fillRect(0,85+i*55,W,55)}c.strokeStyle=white;c.lineWidth=2;c.strokeRect(34,101,W-68,H-128);c.beginPath();c.moveTo(W/2,101);c.lineTo(W/2,H-27);c.stroke();c.beginPath();c.arc(W/2,(H+74)/2,66,0,Math.PI*2);c.stroke();c.strokeRect(34,185,120,230);c.strokeRect(W-154,185,120,230);c.strokeRect(34,235,54,130);c.strokeRect(W-88,235,54,130);c.fillStyle='#eee';c.fillRect(9,250,25,94);c.fillRect(W-34,250,25,94);return;
+ }
+ if(sport==='basketball'){
+  c.fillStyle='#8a542f';c.fillRect(0,75,W,H-75);c.fillStyle='#a46b3e';c.fillRect(35,100,W-70,H-128);for(let i=0;i<16;i++){c.strokeStyle=i%2?'#704329':'#bc8050';c.lineWidth=1;c.beginPath();c.moveTo(45+i*58,103);c.lineTo(45+i*58,H-30);c.stroke()}c.strokeStyle='#f2e6d4';c.lineWidth=2;c.strokeRect(35,100,W-70,H-128);c.beginPath();c.moveTo(W/2,100);c.lineTo(W/2,H-28);c.stroke();c.beginPath();c.arc(W/2,H/2+36,58,0,Math.PI*2);c.stroke();for(const side of [105,W-105]){c.strokeRect(side-45,H/2-70,90,140);c.beginPath();c.arc(side,H/2+35,170,side<W/2?-1.1:Math.PI-1.1,side<W/2?1.1:Math.PI+1.1);c.stroke();c.fillStyle='#f5a048';c.fillRect(side-15,H/2-20,30,4);c.strokeStyle='#fff';c.beginPath();c.moveTo(side-17,H/2-16);c.lineTo(side+17,H/2-16);c.stroke()}return;
+ }
+ if(sport==='volleyball'){
+  c.fillStyle='#16435c';c.fillRect(0,75,W,H-75);c.fillStyle='#22729a';c.fillRect(45,105,W-90,H-135);c.strokeStyle='#f2d58c';c.lineWidth=4;c.strokeRect(45,105,W-90,H-135);c.strokeStyle=white;c.lineWidth=2;c.beginPath();c.moveTo(W/2,105);c.lineTo(W/2,H-30);c.stroke();c.strokeStyle='#fafafa';c.lineWidth=6;c.beginPath();c.moveTo(W/2,100);c.lineTo(W/2,H-25);c.stroke();c.strokeStyle='#14202b';c.lineWidth=1;for(let y=110;y<H-30;y+=12){c.beginPath();c.moveTo(W/2-6,y);c.lineTo(W/2+6,y);c.stroke()}c.strokeStyle=white;c.lineWidth=2;c.beginPath();c.moveTo(W/2-85,150);c.lineTo(W/2+85,150);c.moveTo(W/2-85,H-75);c.lineTo(W/2+85,H-75);c.stroke();return;
+ }
+ if(sport==='wrestling'){
+  c.fillStyle='#222633';c.fillRect(0,75,W,H-75);c.fillStyle='#bd2639';c.fillRect(170,137,620,330);c.fillStyle='#343947';c.fillRect(185,151,590,300);c.strokeStyle='#e5e8ef';c.lineWidth=7;c.strokeRect(170,137,620,330);for(let y of [165,203,241]){c.strokeStyle='#e5e8ef';c.lineWidth=3;c.beginPath();c.moveTo(170,y);c.lineTo(790,y);c.moveTo(170,604-y);c.lineTo(790,604-y);c.stroke()}for(const [x,y] of [[160,127],[780,127],[160,447],[780,447]]){c.fillStyle='#d53a4c';c.fillRect(x,y,21,30)}c.fillStyle='#e1d9c6';c.font='bold 15px system-ui';c.fillText('HARBOUR ARENA',W/2,294);return;
+ }
+ // MMA: eight-sided fenced cage with padded perimeter and center logo
+ c.fillStyle='#1b2226';c.fillRect(0,75,W,H-75);c.fillStyle='#424a4d';c.beginPath();c.moveTo(270,117);c.lineTo(690,117);c.lineTo(835,238);c.lineTo(835,394);c.lineTo(690,478);c.lineTo(270,478);c.lineTo(125,394);c.lineTo(125,238);c.closePath();c.fill();c.fillStyle='#b8b8a8';c.beginPath();c.moveTo(281,136);c.lineTo(679,136);c.lineTo(811,246);c.lineTo(811,383);c.lineTo(679,458);c.lineTo(281,458);c.lineTo(149,383);c.lineTo(149,246);c.closePath();c.fill();c.strokeStyle='#ee4a43';c.lineWidth=4;c.beginPath();c.moveTo(281,136);c.lineTo(679,136);c.lineTo(811,246);c.lineTo(811,383);c.lineTo(679,458);c.lineTo(281,458);c.lineTo(149,383);c.lineTo(149,246);c.closePath();c.stroke();c.strokeStyle='#343b3a';c.lineWidth=2;for(let i=0;i<12;i++){let x=140+i*57;c.beginPath();c.moveTo(x,170);c.lineTo(x,415);c.stroke()}c.fillStyle='#252b2d';c.font='900 32px system-ui';c.textAlign='center';c.fillText('OCTAGON',W/2,308);
+};
+const paintAthlete=(c:CanvasRenderingContext2D,p:Actor,sport:string)=>{
+ const x=p.x,y=p.y;c.save();c.translate(x,y);const team=p.user?'#e0a23d':'#dd4e64';const trim=p.user?'#fff0be':'#f3d9e0';c.fillStyle=team;c.beginPath();c.ellipse(0,2,16,21,0,0,Math.PI*2);c.fill();c.fillStyle='#dca77f';c.beginPath();c.arc(0,-25,10,0,Math.PI*2);c.fill();c.fillStyle='#151b26';c.fillRect(-11,20,8,20);c.fillRect(4,20,8,20);c.fillStyle=trim;
+ if(sport==='cricket'){c.fillRect(-4,-39,8,3);c.fillStyle='#f7f2e8';c.fillRect(-15,-3,30,8);c.fillStyle=team;c.fillRect(-17,0,5,15);c.save();c.rotate(-.65);c.fillStyle='#bb9568';c.fillRect(17,-9,4,34);c.fillStyle='#dfc89d';c.fillRect(16,-15,6,13);c.restore();c.fillStyle='#fff';c.beginPath();c.arc(0,-8,4,0,Math.PI*2);c.fill()}
+ else if(sport==='football'){c.fillRect(-13,-5,26,6);c.fillStyle='#f7f7f4';c.fillRect(-13,8,26,4);c.fillStyle='#111';c.fillRect(-14,38,12,4);c.fillRect(3,38,12,4)}
+ else if(sport==='basketball'){c.fillRect(-14,-5,28,5);c.fillStyle='#e5e8ed';c.fillRect(-9,19,18,5);c.fillStyle='#f5b549';c.beginPath();c.arc(16,5,5,0,Math.PI*2);c.fill()}
+ else if(sport==='volleyball'){c.fillRect(-14,-4,28,5);c.fillStyle='#f3f4f4';c.fillRect(-15,15,30,4);c.strokeStyle=trim;c.lineWidth=3;c.beginPath();c.moveTo(-12,-2);c.lineTo(-23,11);c.moveTo(12,-2);c.lineTo(22,-11);c.stroke()}
+ else {c.fillRect(-15,-6,30,6);c.strokeStyle=trim;c.lineWidth=4;c.beginPath();c.moveTo(-12,-2);c.lineTo(-20,-12);c.moveTo(12,-2);c.lineTo(20,-12);c.stroke();c.fillStyle='#fff';c.fillRect(-14,20,28,4)}
+ c.fillStyle='#fff';c.font='bold 9px system-ui';c.textAlign='center';if(p.user)c.fillText('YOU',0,-44);c.restore();
+};
 export default function SportsGame({sport,title,format,image,onExit}:Props){
  const canvas=useRef<HTMLCanvasElement>(null);const bg=useRef<HTMLImageElement|null>(null);const keys=useRef(new Set<string>());const actors=useRef<Actor[]>([]);const ball=useRef<Ball>({x:W/2,y:H/2,vx:0,vy:0,lastTouch:0});const state=useRef({score:0,opp:0,time:120,started:performance.now(),cool:0,flash:0,ended:false,stamina:100});const [,refresh]=useState(0);
  useEffect(()=>{const img=new Image();img.src=image;bg.current=img;return()=>{bg.current=null}},[image]);
  useEffect(()=>{actors.current=[{x:W*.25,y:H*.57,vx:0,vy:0,color:'#f3ad46',user:true,stamina:100},{x:W*.75,y:H*.43,vx:0,vy:0,color:'#eb6675',user:false,stamina:100},{x:W*.34,y:H*.72,vx:0,vy:0,color:'#e8bd59',user:true,stamina:100},{x:W*.66,y:H*.28,vx:0,vy:0,color:'#dd5b72',user:false,stamina:100}];ball.current={x:W/2,y:H/2,vx:0,vy:0,lastTouch:0};state.current={score:0,opp:0,time:120,started:performance.now(),cool:0,flash:0,ended:false,stamina:100};keys.current.clear();},[sport,format]);
  useEffect(()=>{const down=(e:KeyboardEvent)=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();keys.current.add(e.code);if(e.code==='Escape')onExit()};const up=(e:KeyboardEvent)=>keys.current.delete(e.code);window.addEventListener('keydown',down);window.addEventListener('keyup',up);return()=>{window.removeEventListener('keydown',down);window.removeEventListener('keyup',up)}},[onExit]);
- useEffect(()=>{let raf=0,last=performance.now(),ui=0;const ctx=canvas.current?.getContext('2d');if(!ctx)return;
- const frame=(now:number)=>{raf=requestAnimationFrame(frame);const dt=Math.min(.04,(now-last)/1000);last=now;const s=state.current,b=ball.current,a=actors.current,k=keys.current;s.cool=Math.max(0,s.cool-dt);s.flash=Math.max(0,s.flash-dt);if(!s.ended){s.time=Math.max(0,s.time-dt);if(s.time===0)s.ended=true;
+ useEffect(()=>{let raf=0,last=performance.now(),ui=0,paint=0;const ctx=canvas.current?.getContext('2d');if(!ctx)return;
+ const frame=(now:number)=>{raf=requestAnimationFrame(frame);if(now-paint<33)return;paint=now;const dt=Math.min(.04,(now-last)/1000);last=now;const s=state.current,b=ball.current,a=actors.current,k=keys.current;s.cool=Math.max(0,s.cool-dt);s.flash=Math.max(0,s.flash-dt);if(!s.ended){s.time=Math.max(0,s.time-dt);if(s.time===0)s.ended=true;
  const me=a[0],x=(k.has('KeyD')||k.has('ArrowRight')?1:0)-(k.has('KeyA')||k.has('ArrowLeft')?1:0),y=(k.has('KeyS')||k.has('ArrowDown')?1:0)-(k.has('KeyW')||k.has('ArrowUp')?1:0),sprint=k.has('ShiftLeft')||k.has('ShiftRight'),speed=sprint&&me.stamina>2?245:165;me.stamina=Math.max(0,Math.min(100,me.stamina+(sprint&& (x||y)?-28:16)*dt));me.vx=x*speed;me.vy=y*speed;me.x=Math.max(42,Math.min(W-42,me.x+me.vx*dt));me.y=Math.max(112,Math.min(H-45,me.y+me.vy*dt));
  const opp=a[1],dx=b.x-opp.x,dy=b.y-opp.y,d=Math.hypot(dx,dy)||1;opp.x+=dx/d*95*dt;opp.y+=dy/d*95*dt;opp.x=Math.max(42,Math.min(W-42,opp.x));opp.y=Math.max(112,Math.min(H-45,opp.y));
  for(let i=2;i<a.length;i++){const mate=a[i],target=i===2?me:b;const qx=target.x-mate.x,qy=target.y-mate.y,qd=Math.hypot(qx,qy)||1;mate.x+=qx/qd*65*dt;mate.y+=qy/qd*65*dt;}
@@ -24,12 +54,10 @@ export default function SportsGame({sport,title,format,image,onExit}:Props){
  if(sport==='volleyball'&&((b.x<45)||(b.x>W-45))){if((b.x<W/2&&b.lastTouch>=2)||(b.x>W/2&&b.lastTouch<2)){s.score++;}else s.opp++;b.x=W/2;b.y=H/2;b.vx=0;b.vy=0;s.flash=.45}
  if((sport==='wrestling'||sport==='mma')&&Math.random()<dt*.05&&d<60){s.opp++;}
  }
- if(now-ui>140){ui=now;refresh(v=>v+1)}
+ if(now-ui>250){ui=now;refresh(v=>v+1)}
  const c=ctx;c.clearRect(0,0,W,H);if(bg.current?.complete&&bg.current.naturalWidth)c.drawImage(bg.current,0,0,W,H);else{c.fillStyle='#172b31';c.fillRect(0,0,W,H)}c.fillStyle='rgba(4,10,17,.48)';c.fillRect(0,0,W,H);
- // pitch / court markings
- c.save();c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=3;c.strokeRect(27,101,W-54,H-128);c.beginPath();c.moveTo(W/2,101);c.lineTo(W/2,H-27);c.stroke();c.beginPath();c.arc(W/2,(H+74)/2,67,0,Math.PI*2);c.stroke();
- if(sport==='football'||sport==='basketball'){c.strokeRect(27,H*.33,90,H*.35);c.strokeRect(W-117,H*.33,90,H*.35);c.fillStyle='rgba(255,255,255,.76)';c.fillRect(8,H*.45,20,55);c.fillRect(W-28,H*.45,20,55)}if(sport==='volleyball'){c.strokeStyle='#fff';c.lineWidth=6;c.beginPath();c.moveTo(W/2,105);c.lineTo(W/2,H-30);c.stroke()}if(sport==='cricket'){c.fillStyle='#caa878';c.fillRect(W/2-22,H*.38,44,H*.34);for(let i=0;i<3;i++){c.fillStyle='#f0e6cf';c.fillRect(W/2-18+i*15,H*.38-6,4,10);c.fillRect(W/2-18+i*15,H*.72-4,4,10)}}c.restore();
- for(const p of a){c.save();c.shadowColor=p.color;c.shadowBlur=p.user?18:8;c.fillStyle=p.color;c.beginPath();c.ellipse(p.x,p.y,18,25,0,0,Math.PI*2);c.fill();c.shadowBlur=0;c.fillStyle='#f4c29a';c.beginPath();c.arc(p.x,p.y-29,12,0,Math.PI*2);c.fill();c.fillStyle='#111827';c.fillRect(p.x-12,p.y+22,9,23);c.fillRect(p.x+4,p.y+22,9,23);if(p.user){c.fillStyle='#fff';c.font='bold 12px system-ui';c.textAlign='center';c.fillText('YOU',p.x,p.y-48)}c.restore()}
+ paintArena(c,sport);
+ for(const p of a)paintAthlete(c,p,sport);
  c.font=`${sport==='cricket'?30:25}px system-ui`;c.textAlign='center';c.fillText(emoji[sport],b.x,b.y+10);
  if(s.flash>0){c.fillStyle=`rgba(255,255,255,${s.flash*.35})`;c.fillRect(0,0,W,H)}
  c.fillStyle='rgba(3,7,14,.85)';c.fillRect(0,0,W,75);c.fillStyle='#f4bd54';c.font='900 20px system-ui';c.textAlign='left';c.fillText(`${title}  /  ${format}`,30,32);c.fillStyle='#fff';c.font='900 28px system-ui';c.textAlign='center';c.fillText(`${s.score}     —     ${s.opp}`,W/2,46);c.fillStyle='#d5deea';c.font='12px system-ui';c.fillText(goalTerms[sport],W/2,65);c.textAlign='right';c.fillStyle='#fff';c.font='bold 22px monospace';c.fillText(`${Math.floor(s.time/60)}:${String(Math.floor(s.time%60)).padStart(2,'0')}`,W-28,43);
