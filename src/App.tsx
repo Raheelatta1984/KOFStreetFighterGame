@@ -9,6 +9,8 @@ import { FIGHTER_IDS } from './game/fighters';
 import { GameRenderer } from './game/renderer';
 import { Difficulty, FighterId, GameMode, HudSnapshot, InputState } from './game/types';
 import { isTouchCapable } from './utils/helpers';
+import SportsHub from './components/SportsHub';
+import './sports.css';
 
 export function App() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -20,6 +22,7 @@ export function App() {
   const modeRef = useRef<GameMode>('arcade');
 
   const [hud, setHud] = useState<HudSnapshot | null>(null);
+  const [showSportsHub, setShowSportsHub] = useState(true);
   const [mode, setMode] = useState<GameMode>('arcade');
   const [difficulty, setDifficulty] = useState<Difficulty>('normal');
   const [stageIndex, setStageIndex] = useState<number>(0);
@@ -223,6 +226,7 @@ export function App() {
 
   const handleStart = () => {
     soundEngine.unlock();
+    setShowSportsHub(false);
     pressedCodesRef.current.clear();
     touchInputRef.current = { ...EMPTY_INPUT };
     engineRef.current?.startMatch({
@@ -306,6 +310,7 @@ export function App() {
           }}
         />
       )}
+      {showSportsHub && <div className="absolute inset-0 z-50"><SportsHub onFight={() => { setShowSportsHub(false); engineRef.current?.returnToSelect(); }} /></div>}
     </div>
   );
 }
