@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  background: #05070f;
+  overscroll-behavior: none;
+}
+
+canvas.game-canvas {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { text-shadow: 0 0 18px rgba(251,191,36,0.8); }
+  50% { text-shadow: 0 0 34px rgba(251,191,36,1); }
+}
+.title-glow { animation: pulse-glow 2.2s ease-in-out infinite; }
+
+@keyframes float-up {
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.float-up { animation: float-up 0.35s ease-out both; }
